@@ -168,7 +168,7 @@ export function buildHereProblem(problem: PlanningProblem, opts: HereBuildOption
     const cls = classOf.get(s.id) ?? null;
     return {
       id: s.id,
-      priority: (s.promisedDate <= problem.operatingDate ? 1 : 2) as 1 | 2,
+      priority: s.promisedDate <= problem.operatingDate ? 1 : 2,
       ...(skill ? { skills: [skill] } : {}),
       ...(opts.useMixingRestrictions && cls ? { category: cls } : {}),
       tasks: {
