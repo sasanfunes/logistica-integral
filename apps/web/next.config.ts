@@ -25,5 +25,7 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   telemetry: false,
+  // No tunnel endpoint until Sentry is configured (less public surface).
+  tunnelRoute: false,
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
 });
