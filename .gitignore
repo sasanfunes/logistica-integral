@@ -43,3 +43,6 @@ supabase/.env
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# expo generates this at the app root on `expo start` (we keep our own in src/)
+/apps/driver/expo-env.d.ts

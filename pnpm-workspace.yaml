@@ -9,3 +9,8 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+# Explicitly not allowed to run install scripts (not needed until source map upload is configured).
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - '@sentry/cli'

@@ -1,0 +1,7 @@
+{
+  "extends": ["@li/config/tsconfig/base.json", "expo/tsconfig.base"],
+  "compilerOptions": {
+    "types": ["jest"]
+  },
+  "include": ["index.ts", "src", "jest.setup.ts"]
+}

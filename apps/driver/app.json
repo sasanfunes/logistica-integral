@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Logística Integral Chofer",
+    "slug": "logistica-integral-chofer",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["android"],
+    "locales": {},
+    "android": {
+      "package": "hn.logisticaintegral.driver",
+      "edgeToEdgeEnabled": true
+    },
+    "extra": {
+      "note": "Etapa 1: solo Android. El identificador del paquete se confirma antes del primer build de EAS."
+    }
+  }
+}
