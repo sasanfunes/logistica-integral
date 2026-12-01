@@ -16,6 +16,7 @@
     "@hono/node-server": "2.1.11",
     "@li/shared": "workspace:*",
     "@sentry/node": "11.21.0",
+    "google-auth-library": "11.3.4",
     "hono": "4.13.23",
     "pino": "10.4.0"
   },

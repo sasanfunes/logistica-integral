@@ -55,3 +55,7 @@ export const planningSolutionSchema = z.object({
   calls: z.array(solverCallSchema),
 });
 export type PlanningSolution = z.infer<typeof planningSolutionSchema>;
+
+// Route stop order: 'start', then pickups/deliveries/breaks in time order, then 'end'.
+// A break taken at the base before departing may come right after 'start' with earlier
+// times; a break taken at the base after returning may come after 'end'.

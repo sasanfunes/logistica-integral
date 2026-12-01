@@ -108,7 +108,8 @@ export function validateSolution(
   function validateRoute(stops: RouteStop[], vehicle: Vehicle, type: VehicleType): SimulatedRoute {
     const vId = vehicle.id;
     const first = stops[0];
-    const last = stops.at(-1);
+    // Breaks taken at the base after returning may follow the 'end' stop.
+    const last = [...stops].reverse().find((s) => s.kind !== 'break');
     if (!first || !last || first.kind !== 'start' || last.kind !== 'end') {
       add('pickup_delivery_mismatch', 'La ruta debe iniciar y terminar en la base.', {
         vehicleId: vId,
@@ -135,6 +136,12 @@ export function validateSolution(
         continue;
       }
       if (st.kind === 'break') {
+        // Lunch taken at the base before departing keeps its reported times.
+        const beforeDeparture = stops[i - 1]?.kind === 'start' && st.endS <= depart;
+        if (beforeDeparture) {
+          sim.push({ ...st, simArrivalS: st.startS, simStartS: st.startS, simEndS: st.endS });
+          continue;
+        }
         const start = Math.max(depart, st.startS);
         const end = start + (st.endS - st.startS);
         sim.push({ ...st, simArrivalS: depart, simStartS: start, simEndS: end });
@@ -177,7 +184,8 @@ export function validateSolution(
     const usedShipments = stops.flatMap((s) => (s.kind === 'delivery' ? s.shipmentIds : []));
     const used = usedShipments.length > 0;
     const startS = first?.endS ?? vehicle.shift.startS;
-    const endS = sim.at(-1)?.simArrivalS ?? startS;
+    const endStop = [...sim].reverse().find((s) => s.kind === 'end');
+    const endS = endStop?.simArrivalS ?? startS;
     const overtimeS = Math.max(0, endS - vehicle.shift.endS);
 
     if (used) {
