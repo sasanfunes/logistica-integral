@@ -9,11 +9,11 @@ de entrega y la prefactura.
 
 ## Estado
 
-| Hito | Contenido                                          | Estado                                              |
-| ---- | -------------------------------------------------- | --------------------------------------------------- |
-| H0   | Monorepo, Supabase local, CI, convenciones, Sentry | ✅                                                  |
-| H0b  | Prueba comparativa de motores                      | Pendiente (requiere cuentas de Google Cloud y HERE) |
-| H1…  | Ver SPEC §13                                       | —                                                   |
+| Hito | Contenido                                          | Estado                                                               |
+| ---- | -------------------------------------------------- | -------------------------------------------------------------------- |
+| H0   | Monorepo, Supabase local, CI, convenciones, Sentry | ✅                                                                   |
+| H0b  | Prueba comparativa de motores                      | Código listo; falta la corrida real (cuentas de Google Cloud y HERE) |
+| H1…  | Ver SPEC §13                                       | —                                                                    |
 
 ## Requisitos
 

@@ -62,6 +62,8 @@ export function redactUrl(url: string): string {
 export interface RecordedExchange {
   request: { method: HttpRequest['method']; url: string; body?: unknown };
   response: HttpResponse;
+  /** Real latency observed when recording (replays are instantaneous). */
+  durationMs?: number;
 }
 
 /** Wraps a transport and keeps every exchange (without credentials) for later replay. */
@@ -71,10 +73,12 @@ export class RecordingTransport implements HttpTransport {
   constructor(private readonly inner: HttpTransport) {}
 
   async send(request: HttpRequest): Promise<HttpResponse> {
+    const t0 = Date.now();
     const response = await this.inner.send(request);
     this.exchanges.push({
       request: { method: request.method, url: redactUrl(request.url), body: request.body },
       response,
+      durationMs: Date.now() - t0,
     });
     return response;
   }

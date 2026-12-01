@@ -10,7 +10,9 @@
     "start": "node dist/main.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "h0b": "tsx src/benchmark/cli.ts",
+    "h0b:escenario": "tsx src/benchmark/cli.ts --mode scenario"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
