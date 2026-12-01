@@ -53,6 +53,9 @@ pnpm --filter @li/planner h0b --mode replay --matrix here   # recalcula desde gr
 docker build -f services/planner/Dockerfile -t li-planner .   # imagen Cloud Run (contexto = raíz)
 ```
 
+Despliegue web: Vercel (`logistica-integral-web`, https://logistica-integral-web.vercel.app,
+requiere iniciar sesión en Vercel). Cada push publica una vista previa automáticamente.
+
 CI (`.github/workflows/ci.yml`): formato, llaves en clientes, lint, tipos, pruebas, build del
 planner; base de datos (migraciones + seed, pgTAP, `db lint`, advisors, tipos al día);
 Playwright; gitleaks.
@@ -171,6 +174,7 @@ auth.uid()` (sin FK a `auth.users`), `archived_at` en catálogos (borrado lógic
 | D-031 | 2026-12-01 | La corrida real de H0b se hace en GitHub Actions (`h0b-benchmark.yml`, manual) con credenciales en secretos/variables de GitHub (Workload Identity Federation preferido); se graban solicitudes y respuestas sin credenciales para reproducir sin costo                                                                                                                                                                                                                                      | Confirmado por Sasan                                           |
 | D-032 | 2026-12-01 | En H0b el costo fijo diario (sueldos, depreciación, etc.) se cobra al motor solo si el camión sale, como dice SPEC §6.3.7                                                                                                                                                                                                                                                                                                                                                                    | Confirmado para H0b; revisar en H5                             |
 | D-033 | 2026-12-01 | Se adopta el sistema de diseño de Logística Integral v1.0 (Figma): tokens en `globals.css` sobre shadcn/ui, Archivo/Archivo Black/IBM Plex Mono, radio 2 px, íconos lucide con trazo 1.7 px, voz «tú». Tamaño mínimo de texto 11 px aunque la muestra use 8–9 px                                                                                                                                                                                                                             | Sistema de diseño entregado por Sasan                          |
+| D-034 | 2026-12-01 | Web en Vercel: proyecto `logistica-integral-web` (equipo SAFE), raíz `apps/web`, Node 22, rama de producción `main`; cada push a otra rama crea una vista previa. Protección de Vercel activa (solo cuentas con acceso al equipo) en todo salvo dominios propios. Ruta de túnel de Sentry desactivada hasta tener Sentry                                                                                                                                                                     | Confirmado por Sasan                                           |
 
 ## Pendientes y preguntas abiertas
 
