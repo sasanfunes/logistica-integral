@@ -8,3 +8,4 @@ supabase/.temp/
 playwright-report/
 test-results/
 docs/SPEC-etapa-1.md
+supabase/config.jsonc
