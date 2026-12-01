@@ -166,9 +166,10 @@ export function buildHereProblem(problem: PlanningProblem, opts: HereBuildOption
     const demand = [Math.ceil(s.weightKg), Math.ceil(s.volumeM3 * 1000), 1];
     const skill = jobSkill(s);
     const cls = classOf.get(s.id) ?? null;
+    const priority: 1 | 2 = s.promisedDate <= problem.operatingDate ? 1 : 2;
     return {
       id: s.id,
-      priority: s.promisedDate <= problem.operatingDate ? 1 : 2,
+      priority,
       ...(skill ? { skills: [skill] } : {}),
       ...(opts.useMixingRestrictions && cls ? { category: cls } : {}),
       tasks: {
