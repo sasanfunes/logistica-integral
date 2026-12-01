@@ -1,0 +1,806 @@
+{
+  "meta": {
+    "id": "cortes-h0b-v1",
+    "title": "Día típico sintético — Cortés y El Progreso (H0b)",
+    "syntheticDataNotice": "DATOS DE PRUEBA: coordenadas aproximadas, flota, costos, zonas, productos y pedidos son sintéticos. No usar para decisiones reales.",
+    "regionCode": "CEP",
+    "operatingDate": "2026-12-03",
+    "timeZone": "America/Tegucigalpa",
+    "currency": "HNL"
+  },
+  "settings": {
+    "planning.max_delivery_stops_per_trip": 4,
+    "planning.max_detour_pct": 25,
+    "planning.max_detour_m": 15000,
+    "planning.horizon_s": 172800,
+    "capacity.max_weight_utilization_pct": 95,
+    "capacity.max_volume_utilization_pct": 90,
+    "shift.start_time": "08:00",
+    "shift.end_time": "17:00",
+    "shift.lunch_duration_s": 3600,
+    "shift.lunch_window_start": "08:00",
+    "shift.lunch_window_end": "17:00",
+    "shift.max_overtime_s": 5400,
+    "service.loading_manual_s": 2700,
+    "service.loading_forklift_s": 1200,
+    "service.unloading_fixed_s": 900,
+    "service.unloading_manual_per_tonne_s": 720,
+    "service.unloading_forklift_per_tonne_s": 240,
+    "solver.timeout_daily_s": 60
+  },
+  "benchmarkParameters": {
+    "penaltyMultiplierOverdueOrToday": 10,
+    "penaltyExtraPerOverdueDay": 2,
+    "penaltyMultiplierTomorrow": 3,
+    "penaltyMultiplierLater": 1,
+    "approximateMatrix": {
+      "circuityFactor": 1.35,
+      "shortLegKm": 15,
+      "shortLegSpeedKmh": 30,
+      "longLegSpeedKmh": 55
+    }
+  },
+  "organizations": [
+    { "id": "org_odessa", "name": "Odessa" },
+    { "id": "org_construnova", "name": "Global Trade / Construnova" }
+  ],
+  "sites": [
+    {
+      "id": "site_odessa",
+      "name": "Fábrica Odessa (Choloma)",
+      "organizationId": "org_odessa",
+      "point": { "lat": 15.598, "lng": -87.965 },
+      "hasForklift": true,
+      "isActive": true,
+      "loadingHours": [{ "start": "07:00", "end": "17:00" }]
+    },
+    {
+      "id": "site_construnova",
+      "name": "Sucursal Construnova (San Pedro Sula)",
+      "organizationId": "org_construnova",
+      "point": { "lat": 15.53, "lng": -87.985 },
+      "hasForklift": false,
+      "isActive": true,
+      "loadingHours": [{ "start": "07:00", "end": "17:00" }]
+    },
+    {
+      "id": "site_baracoa",
+      "name": "CEDIS Baracoa (inactivo)",
+      "organizationId": null,
+      "point": { "lat": 15.76, "lng": -87.86 },
+      "hasForklift": true,
+      "isActive": false,
+      "loadingHours": [{ "start": "07:00", "end": "17:00" }]
+    }
+  ],
+  "destinations": [
+    {
+      "id": "d01",
+      "name": "Obra Residencial Los Álamos (SPS norte)",
+      "kind": "obra",
+      "point": { "lat": 15.56, "lng": -87.99 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "07:00", "end": "16:00" }]
+    },
+    {
+      "id": "d02",
+      "name": "Ferretería El Centro (SPS centro)",
+      "kind": "tienda",
+      "point": { "lat": 15.5045, "lng": -88.0255 },
+      "hasForklift": false,
+      "maxVehicleLengthM": 8,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d03",
+      "name": "Ferretería Guamilito (SPS centro)",
+      "kind": "tienda",
+      "point": { "lat": 15.5085, "lng": -88.029 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "12:00" }]
+    },
+    {
+      "id": "d04",
+      "name": "Obra Torre Médica (Bulevar Los Próceres)",
+      "kind": "obra",
+      "point": { "lat": 15.515, "lng": -88.005 },
+      "hasForklift": true,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "15:00" }]
+    },
+    {
+      "id": "d05",
+      "name": "Obra Col. Rivera Hernández (calles angostas)",
+      "kind": "obra",
+      "point": { "lat": 15.491, "lng": -87.972 },
+      "hasForklift": false,
+      "maxVehicleLengthM": 7.5,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "16:00" }]
+    },
+    {
+      "id": "d06",
+      "name": "Distribuidora Chamelecón",
+      "kind": "distribuidora",
+      "point": { "lat": 15.421, "lng": -88.005 },
+      "hasForklift": true,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d07",
+      "name": "Obra Cofradía (bodega)",
+      "kind": "obra",
+      "point": { "lat": 15.412, "lng": -88.158 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "16:00" }]
+    },
+    {
+      "id": "d08",
+      "name": "Ferretería Choloma Centro",
+      "kind": "tienda",
+      "point": { "lat": 15.6135, "lng": -87.952 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d09",
+      "name": "Obra Col. López Arellano (Choloma)",
+      "kind": "obra",
+      "point": { "lat": 15.625, "lng": -87.94 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "07:00", "end": "15:00" }]
+    },
+    {
+      "id": "d10",
+      "name": "Obra ampliación parque industrial (Choloma)",
+      "kind": "obra",
+      "point": { "lat": 15.595, "lng": -87.925 },
+      "hasForklift": true,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "16:00" }]
+    },
+    {
+      "id": "d11",
+      "name": "Ferretería Villanueva",
+      "kind": "tienda",
+      "point": { "lat": 15.316, "lng": -87.994 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d12",
+      "name": "Obra Dos Caminos (Villanueva)",
+      "kind": "obra",
+      "point": { "lat": 15.353, "lng": -87.988 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "14:00" }]
+    },
+    {
+      "id": "d13",
+      "name": "Ferretería La Lima",
+      "kind": "tienda",
+      "point": { "lat": 15.433, "lng": -87.913 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d14",
+      "name": "Obra San Manuel",
+      "kind": "obra",
+      "point": { "lat": 15.333, "lng": -87.92 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "16:00" }]
+    },
+    {
+      "id": "d15",
+      "name": "Ferretería Pimienta",
+      "kind": "tienda",
+      "point": { "lat": 15.265, "lng": -87.97 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d16",
+      "name": "Obra Potrerillos (bodega municipal)",
+      "kind": "obra",
+      "point": { "lat": 15.23, "lng": -87.96 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "15:00" }]
+    },
+    {
+      "id": "d17",
+      "name": "Distribuidora Puerto Cortés",
+      "kind": "distribuidora",
+      "point": { "lat": 15.845, "lng": -87.94 },
+      "hasForklift": true,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d18",
+      "name": "Obra hotel Omoa (puente con límite de 18 t)",
+      "kind": "obra",
+      "point": { "lat": 15.773, "lng": -88.037 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": 18000,
+      "receptionWindows": [{ "start": "08:00", "end": "15:00" }]
+    },
+    {
+      "id": "d19",
+      "name": "Ferretería El Progreso Centro",
+      "kind": "tienda",
+      "point": { "lat": 15.4, "lng": -87.807 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d20",
+      "name": "Obra Col. Las Mercedes (El Progreso)",
+      "kind": "obra",
+      "point": { "lat": 15.39, "lng": -87.79 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "16:00" }]
+    },
+    {
+      "id": "d21",
+      "name": "Obra Santa Cruz de Yojoa",
+      "kind": "obra",
+      "point": { "lat": 14.983, "lng": -87.892 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    },
+    {
+      "id": "d22",
+      "name": "Ferretería Calpules (SPS)",
+      "kind": "tienda",
+      "point": { "lat": 15.556, "lng": -87.995 },
+      "hasForklift": false,
+      "maxVehicleLengthM": null,
+      "maxVehicleGrossWeightKg": null,
+      "receptionWindows": [{ "start": "08:00", "end": "17:00" }]
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone_sps_centro",
+      "name": "Centro de San Pedro Sula (prueba)",
+      "polygon": [
+        { "lat": 15.497, "lng": -88.036 },
+        { "lat": 15.497, "lng": -88.016 },
+        { "lat": 15.514, "lng": -88.016 },
+        { "lat": 15.514, "lng": -88.036 }
+      ],
+      "rules": [
+        {
+          "id": "zr_sps_centro_peso",
+          "description": "Prohibido el ingreso de camiones con peso bruto mayor a 12 t, todo el día (dato de prueba).",
+          "maxGrossWeightKg": 12000,
+          "maxLengthM": null,
+          "forbiddenVehicleTypeIds": [],
+          "allowedVehicleTypeIds": null,
+          "activeWindows": []
+        }
+      ]
+    },
+    {
+      "id": "zone_choloma_centro",
+      "name": "Centro de Choloma (prueba)",
+      "polygon": [
+        { "lat": 15.61, "lng": -87.957 },
+        { "lat": 15.61, "lng": -87.947 },
+        { "lat": 15.618, "lng": -87.947 },
+        { "lat": 15.618, "lng": -87.957 }
+      ],
+      "rules": [
+        {
+          "id": "zr_choloma_mediodia",
+          "description": "Camiones con peso bruto mayor a 6 t no pueden cargar ni descargar de 11:00 a 14:00, lunes a sábado (dato de prueba).",
+          "maxGrossWeightKg": 6000,
+          "maxLengthM": null,
+          "forbiddenVehicleTypeIds": [],
+          "allowedVehicleTypeIds": null,
+          "activeWindows": [{ "daysOfWeek": [1, 2, 3, 4, 5, 6], "start": "11:00", "end": "14:00" }]
+        }
+      ]
+    }
+  ],
+  "vehicleTypes": [
+    {
+      "id": "vt_flatbed_12t",
+      "name": "Plataforma 12 t",
+      "bodyType": "flatbed",
+      "payloadKg": 12000,
+      "bedLengthM": 8.5,
+      "bedWidthM": 2.5,
+      "maxLoadHeightM": 2,
+      "volumeM3": 42.5,
+      "overallLengthM": 10.5,
+      "widthM": 2.6,
+      "heightM": 3.2,
+      "grossWeightKg": 21000,
+      "axleCount": 3,
+      "isArticulated": false,
+      "costProfile": {
+        "fixedPerDay": 2840,
+        "perKm": 20,
+        "perHour": 0,
+        "overtimePerHour": 800,
+        "notes": "Sintético: chofer + 2 ayudantes, depreciación, seguro, permisos y administración prorrateados por día; diésel L 95/galón a 6 km/galón + mantenimiento y llantas."
+      }
+    },
+    {
+      "id": "vt_flatbed_10t",
+      "name": "Plataforma 10 t",
+      "bodyType": "flatbed",
+      "payloadKg": 10000,
+      "bedLengthM": 7.3,
+      "bedWidthM": 2.45,
+      "maxLoadHeightM": 2,
+      "volumeM3": 35.8,
+      "overallLengthM": 9.3,
+      "widthM": 2.5,
+      "heightM": 3.1,
+      "grossWeightKg": 17000,
+      "axleCount": 2,
+      "isArticulated": false,
+      "costProfile": {
+        "fixedPerDay": 2640,
+        "perKm": 17,
+        "perHour": 0,
+        "overtimePerHour": 800,
+        "notes": "Sintético: chofer + 2 ayudantes; diésel a 7 km/galón + mantenimiento y llantas."
+      }
+    },
+    {
+      "id": "vt_flatbed_5t",
+      "name": "Plataforma 5 t",
+      "bodyType": "flatbed",
+      "payloadKg": 5000,
+      "bedLengthM": 5.5,
+      "bedWidthM": 2.2,
+      "maxLoadHeightM": 1.8,
+      "volumeM3": 21.8,
+      "overallLengthM": 7.2,
+      "widthM": 2.3,
+      "heightM": 2.9,
+      "grossWeightKg": 8500,
+      "axleCount": 2,
+      "isArticulated": false,
+      "costProfile": {
+        "fixedPerDay": 1770,
+        "perKm": 12,
+        "perHour": 0,
+        "overtimePerHour": 550,
+        "notes": "Sintético: chofer + 1 ayudante; diésel a 10 km/galón + mantenimiento y llantas."
+      }
+    },
+    {
+      "id": "vt_flatbed_2_5t",
+      "name": "Plataforma 2.5 t",
+      "bodyType": "flatbed",
+      "payloadKg": 2500,
+      "bedLengthM": 4.3,
+      "bedWidthM": 2,
+      "maxLoadHeightM": 1.6,
+      "volumeM3": 13.8,
+      "overallLengthM": 6,
+      "widthM": 2.1,
+      "heightM": 2.6,
+      "grossWeightKg": 5000,
+      "axleCount": 2,
+      "isArticulated": false,
+      "costProfile": {
+        "fixedPerDay": 1570,
+        "perKm": 9,
+        "perHour": 0,
+        "overtimePerHour": 450,
+        "notes": "Sintético: chofer + 1 ayudante; diésel a 14 km/galón + mantenimiento y llantas."
+      }
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "v_12t_01",
+      "plate": "PRUEBA-12A",
+      "vehicleTypeId": "vt_flatbed_12t",
+      "homeSiteId": "site_odessa"
+    },
+    {
+      "id": "v_10t_01",
+      "plate": "PRUEBA-10A",
+      "vehicleTypeId": "vt_flatbed_10t",
+      "homeSiteId": "site_odessa"
+    },
+    {
+      "id": "v_10t_02",
+      "plate": "PRUEBA-10B",
+      "vehicleTypeId": "vt_flatbed_10t",
+      "homeSiteId": "site_odessa"
+    },
+    {
+      "id": "v_10t_03",
+      "plate": "PRUEBA-10C",
+      "vehicleTypeId": "vt_flatbed_10t",
+      "homeSiteId": "site_construnova"
+    },
+    {
+      "id": "v_05t_01",
+      "plate": "PRUEBA-05A",
+      "vehicleTypeId": "vt_flatbed_5t",
+      "homeSiteId": "site_construnova"
+    },
+    {
+      "id": "v_2t5_01",
+      "plate": "PRUEBA-02A",
+      "vehicleTypeId": "vt_flatbed_2_5t",
+      "homeSiteId": "site_odessa"
+    },
+    {
+      "id": "v_2t5_02",
+      "plate": "PRUEBA-02B",
+      "vehicleTypeId": "vt_flatbed_2_5t",
+      "homeSiteId": "site_construnova"
+    },
+    {
+      "id": "v_2t5_03",
+      "plate": "PRUEBA-02C",
+      "vehicleTypeId": "vt_flatbed_2_5t",
+      "homeSiteId": "site_construnova"
+    }
+  ],
+  "categories": [
+    { "id": "cat_mortero", "name": "Morteros y repellos en saco" },
+    { "id": "cat_adhesivo", "name": "Adhesivos en saco" },
+    { "id": "cat_porcelanato", "name": "Porcelanato" },
+    { "id": "cat_paneles", "name": "Paneles de yeso" },
+    { "id": "cat_pvc", "name": "Láminas de PVC" }
+  ],
+  "incompatibleCategoryPairs": [
+    {
+      "categories": ["cat_pvc", "cat_mortero"],
+      "reason": "Las láminas de PVC no viajan junto con sacos de mortero: el peso y el polvo dañan las láminas (regla de prueba)."
+    }
+  ],
+  "products": [
+    {
+      "sku": "ODS-MOR-50",
+      "organizationId": "org_odessa",
+      "categoryId": "cat_mortero",
+      "name": "Mortero de pega 50 kg",
+      "unitWeightKg": 50,
+      "unitVolumeM3": 0.04
+    },
+    {
+      "sku": "ODS-REP-25",
+      "organizationId": "org_odessa",
+      "categoryId": "cat_mortero",
+      "name": "Repello fino 25 kg",
+      "unitWeightKg": 25,
+      "unitVolumeM3": 0.02
+    },
+    {
+      "sku": "ODS-ADH-20",
+      "organizationId": "org_odessa",
+      "categoryId": "cat_adhesivo",
+      "name": "Adhesivo para porcelanato 20 kg",
+      "unitWeightKg": 20,
+      "unitVolumeM3": 0.016
+    },
+    {
+      "sku": "CNV-POR-60",
+      "organizationId": "org_construnova",
+      "categoryId": "cat_porcelanato",
+      "name": "Porcelanato 60×60 (caja 1.44 m²)",
+      "unitWeightKg": 32,
+      "unitVolumeM3": 0.025
+    },
+    {
+      "sku": "CNV-PAN-12",
+      "organizationId": "org_construnova",
+      "categoryId": "cat_paneles",
+      "name": "Panel de yeso 1.22×2.44 m",
+      "unitWeightKg": 25,
+      "unitVolumeM3": 0.038
+    },
+    {
+      "sku": "CNV-PVC-59",
+      "organizationId": "org_construnova",
+      "categoryId": "cat_pvc",
+      "name": "Lámina de PVC 5.95 m",
+      "unitWeightKg": 6,
+      "unitVolumeM3": 0.02
+    }
+  ],
+  "requests": [
+    {
+      "externalId": "ODS-1001",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d04",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "ODS-MOR-50", "quantity": 190 }]
+    },
+    {
+      "externalId": "ODS-1002",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d17",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [
+        { "sku": "ODS-MOR-50", "quantity": 200 },
+        { "sku": "ODS-ADH-20", "quantity": 50 }
+      ]
+    },
+    {
+      "externalId": "ODS-1003",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d09",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [{ "sku": "ODS-ADH-20", "quantity": 150 }]
+    },
+    {
+      "externalId": "ODS-1004",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d08",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [
+        { "sku": "ODS-MOR-50", "quantity": 40 },
+        { "sku": "ODS-ADH-20", "quantity": 40 }
+      ]
+    },
+    {
+      "externalId": "ODS-1005",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d01",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [{ "sku": "ODS-MOR-50", "quantity": 120 }]
+    },
+    {
+      "externalId": "ODS-1006",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d02",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [
+        { "sku": "ODS-ADH-20", "quantity": 60 },
+        { "sku": "ODS-REP-25", "quantity": 40 }
+      ]
+    },
+    {
+      "externalId": "ODS-1007",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d11",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [
+        { "sku": "ODS-MOR-50", "quantity": 80 },
+        { "sku": "ODS-ADH-20", "quantity": 50 }
+      ]
+    },
+    {
+      "externalId": "ODS-1008",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d16",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "ODS-MOR-50", "quantity": 180 }]
+    },
+    {
+      "externalId": "ODS-1009",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d19",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [
+        { "sku": "ODS-MOR-50", "quantity": 60 },
+        { "sku": "ODS-REP-25", "quantity": 40 }
+      ]
+    },
+    {
+      "externalId": "ODS-1010",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d21",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [{ "sku": "ODS-MOR-50", "quantity": 150 }]
+    },
+    {
+      "externalId": "ODS-1011",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d12",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "ODS-ADH-20", "quantity": 100 }]
+    },
+    {
+      "externalId": "ODS-1012",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d05",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "ODS-MOR-50", "quantity": 50 }]
+    },
+    {
+      "externalId": "ODS-1013",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d18",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [{ "sku": "ODS-MOR-50", "quantity": 180 }]
+    },
+    {
+      "externalId": "ODS-1014",
+      "organizationId": "org_odessa",
+      "originSiteId": "site_odessa",
+      "destinationId": "d03",
+      "promisedDate": "2026-12-02",
+      "window": null,
+      "lines": [
+        { "sku": "ODS-ADH-20", "quantity": 40 },
+        { "sku": "ODS-REP-25", "quantity": 20 }
+      ]
+    },
+    {
+      "externalId": "CNV-2001",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d04",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "CNV-POR-60", "quantity": 150 }]
+    },
+    {
+      "externalId": "CNV-2002",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d01",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [
+        { "sku": "CNV-PAN-12", "quantity": 200 },
+        { "sku": "CNV-PVC-59", "quantity": 100 }
+      ]
+    },
+    {
+      "externalId": "CNV-2003",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d22",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [{ "sku": "CNV-PVC-59", "quantity": 300 }]
+    },
+    {
+      "externalId": "CNV-2004",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d13",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [{ "sku": "CNV-POR-60", "quantity": 100 }]
+    },
+    {
+      "externalId": "CNV-2005",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d06",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "CNV-POR-60", "quantity": 250 }]
+    },
+    {
+      "externalId": "CNV-2006",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d10",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [{ "sku": "CNV-PAN-12", "quantity": 300 }]
+    },
+    {
+      "externalId": "CNV-2007",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d14",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [
+        { "sku": "CNV-POR-60", "quantity": 60 },
+        { "sku": "CNV-PAN-12", "quantity": 40 }
+      ]
+    },
+    {
+      "externalId": "CNV-2008",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d20",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [
+        { "sku": "CNV-PAN-12", "quantity": 120 },
+        { "sku": "CNV-PVC-59", "quantity": 80 }
+      ]
+    },
+    {
+      "externalId": "CNV-2009",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d07",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "CNV-POR-60", "quantity": 90 }]
+    },
+    {
+      "externalId": "CNV-2010",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d15",
+      "promisedDate": "2026-12-04",
+      "window": null,
+      "lines": [
+        { "sku": "CNV-PVC-59", "quantity": 150 },
+        { "sku": "CNV-POR-60", "quantity": 30 }
+      ]
+    },
+    {
+      "externalId": "CNV-2011",
+      "organizationId": "org_construnova",
+      "originSiteId": "site_construnova",
+      "destinationId": "d02",
+      "promisedDate": "2026-12-03",
+      "window": null,
+      "lines": [{ "sku": "CNV-PVC-59", "quantity": 120 }]
+    }
+  ]
+}
