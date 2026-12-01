@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/.expo
+**/coverage
+**/playwright-report
+**/test-results
+.git
+supabase/.temp
+supabase/.branches
+**/.env
+**/.env.*
+!**/.env.example
