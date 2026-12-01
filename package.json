@@ -1,0 +1,31 @@
+{
+  "name": "logistica-integral",
+  "private": true,
+  "description": "Sistema de planeación y ejecución de fletes — Logística Integral (Etapa 1)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:client-secrets": "node scripts/check-client-secrets.mjs",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local --schema public > packages/db-types/src/database.ts && prettier --write packages/db-types/src/database.ts"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "supabase": "3.4.0",
+    "turbo": "2.11.13",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+.next/
+dist/
+coverage/
+.turbo/
+.expo/
+supabase/.temp/
+playwright-report/
+test-results/
+docs/SPEC-etapa-1.md

@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+build/
+.next/
+out/
+.turbo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# expo
+.expo/
+android/
+ios/
+*.jks
+*.keystore
+
+# testing
+playwright-report/
+test-results/
+blob-report/
+
+# env / secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+service-account*.json
+.sentryclirc
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# os / editor
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
