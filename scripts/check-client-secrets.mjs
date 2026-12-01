@@ -6,7 +6,16 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOTS = ['apps/web', 'apps/driver'];
-const SKIP_DIRS = new Set(['node_modules', '.next', '.expo', '.turbo', 'dist', 'coverage', 'android', 'ios']);
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.next',
+  '.expo',
+  '.turbo',
+  'dist',
+  'coverage',
+  'android',
+  'ios',
+]);
 const EXTENSIONS = /\.(ts|tsx|js|jsx|mjs|cjs|json|env|example)$/;
 const FORBIDDEN = /(service_role|SERVICE_ROLE|SUPABASE_SECRET_KEY|sb_secret_)/;
 

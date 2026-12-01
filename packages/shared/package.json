@@ -1,0 +1,28 @@
+{
+  "name": "@li/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Zod schemas, types and utilities (time zones, units, money, API errors)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@date-fns/tz": "1.5.0",
+    "date-fns": "4.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@li/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}
