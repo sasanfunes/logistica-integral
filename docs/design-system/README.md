@@ -1,0 +1,79 @@
+# Sistema de diseño de Logística Integral (v1.0)
+
+Fuente: exportación de Figma Make entregada por Sasan (dic 2026). Los archivos originales están
+en [`referencia/`](referencia/) (`index.css` con los estilos y `App.tsx.txt` con la página de
+muestra). Esta guía resume cómo se aplica en el producto. La referencia viva de lo
+implementado está en la ruta **`/diseno`** de la web.
+
+## Principios
+
+1. **Ángulos precisos.** Bloques rectos; radio de 2 px solo en controles interactivos.
+2. **Jerarquía operativa.** El dato crítico va antes que el detalle descriptivo.
+3. **Movimiento dirigido.** El amarillo (y el triángulo de la marca) señala avance, estado o la
+   siguiente acción. Nunca compite con el contenido.
+
+## Tokens (en `apps/web/src/app/globals.css`)
+
+| Rol                                                | Valor                                                     | Uso                                                 |
+| -------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------- |
+| Institucional 700                                  | `#12306B`                                                 | Marca, botón secundario, enlaces, foco              |
+| Profundo 900                                       | `#0A1C42`                                                 | Navegación, encabezados oscuros, texto fuerte       |
+| Acento 500                                         | `#FFB81C`                                                 | Acción principal (botón primario), indicador activo |
+| Niebla 100                                         | `#E3EAF5`                                                 | Selección, información                              |
+| Superficie                                         | `#F4F6F9`                                                 | Superficie elevada, encabezados de tabla            |
+| Línea                                              | `#D6DCE6`                                                 | Bordes                                              |
+| Éxito / Error / Advertencia / Información / Neutro | `#158054` / `#C63C3C` / `#D78A00` / `#2563A9` / `#657187` | Estados (siempre con texto e ícono)                 |
+
+- **Tipografía:** Archivo (interfaz, 400–700), Archivo Black (títulos de display), IBM Plex
+  Mono (identificadores, fechas, medidas, etiquetas). Servidas desde el propio sitio
+  (`@fontsource`), sin llamadas a Google desde el navegador del usuario.
+- **Escala:** H1 48/48 · H2 40/42 · H3 32/36 · H4 24/30 · H5 20/26 · H6 16/22 · Body 14/21 ·
+  Label 12/16 · Caption 10/14. La muestra de Figma usa textos de 8–9 px en algunas tablas; en
+  el producto el mínimo es 11 px (legibilidad en celular y bajo el sol).
+- **Espaciado:** base 4 px. **Grid:** 12 col (escritorio), 8 (tableta), 4 (móvil, márgenes de
+  20 px). **Cortes:** 480 · 768 · 1024 · 1280 · 1440.
+- **Movimiento:** 120 ms rápido · 200 ms estándar · 320 ms entrada; `prefers-reduced-motion`
+  los elimina.
+- **Estados:** hover 8 % · pressed 16 % · deshabilitado 40 % · foco visible de 3 px.
+- **Íconos:** de línea, trazo de 1.7 px, puntas cuadradas (`Icon` sobre lucide-react).
+  16 px compacto · 20 px estándar · 24 px énfasis. No mezclar relleno y línea.
+- **Capas:** base 0 · sticky 20 · overlay 50 · modal 100.
+
+## Componentes implementados (`apps/web/src/components`)
+
+| Componente        | Archivo                        | Notas                                                                                        |
+| ----------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| Marca             | `brand/brand-mark.tsx`         | «L» + triángulo amarillo; tono claro u oscuro; versión compacta                              |
+| Ícono             | `icon.tsx`                     | Trazo del sistema sobre lucide-react                                                         |
+| Botón             | `ui/button.tsx`                | `primary` (amarillo), `secondary` (azul), `outline`, `text`, `destructive`, `on-dark`; 44 px |
+| Tarjeta           | `ui/card.tsx`                  | Bloque recto; `accent` = borde superior azul de 3 px                                         |
+| KPI               | `ui/kpi-card.tsx`              | Etiqueta mono, cifra en Archivo Black                                                        |
+| Estado            | `ui/status-badge.tsx`          | Borde izquierdo de color + texto en mayúsculas                                               |
+| Alerta            | `ui/alert.tsx`                 | Información, advertencia, éxito, error; ícono + texto                                        |
+| Campo             | `ui/field.tsx`, `ui/input.tsx` | Etiqueta visible, ayuda o error conectados para lectores de pantalla                         |
+| Estado vacío      | `ui/empty-state.tsx`           | Qué falta y la siguiente acción                                                              |
+| Línea de tiempo   | `ui/timeline.tsx`              | Completado / en curso / pendiente                                                            |
+| Título de sección | `ui/section-title.tsx`         | Etiqueta superior + título display                                                           |
+
+Pendientes de implementar cuando se necesiten (H1 en adelante): menú lateral y barra superior de
+la app, tablas con barra de herramientas y paginación, pestañas, selector, casillas, interruptor,
+chips, modal de confirmación, notificación emergente (toast), cajón de filtros y paleta de
+comandos.
+
+## Voz y contenido
+
+- Hechos, no adjetivos: qué pasó, dónde y cuándo.
+- Cada error explica cómo resolverlo (`Ingresa un RTN de 14 dígitos`, no `Dato inválido`).
+- **«Tú» en el producto; «usted» solo en documentos contractuales** (prefacturas).
+- Un concepto conserva el mismo nombre en todos los módulos.
+- Vacíos: «Aún no hay viajes programados», no «No hay datos». Confirmaciones: «¿Cancelar este
+  viaje?», no «¿Está seguro?».
+- Formatos: fecha `05 nov 2026 · 14:30` (relativa solo hasta 24 h); dinero
+  `L 24,580.00 HNL` (coma de miles, punto decimal y código ISO).
+
+## Accesibilidad (WCAG 2.2 AA)
+
+Contraste 4.5:1 en texto normal y 3:1 en texto grande y componentes; foco visible de 3 px;
+orden lógico con teclado (Escape cierra capas); HTML semántico y `aria-live` para avisos;
+objetivos táctiles de 44 × 44 px. Nunca usar amarillo como texto sobre blanco ni como único
+indicador de estado.

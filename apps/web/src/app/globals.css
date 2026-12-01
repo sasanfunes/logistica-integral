@@ -1,54 +1,96 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/*
+ * Logística Integral — Design System v1.0 (tokens).
+ * Source: docs/design-system/ (Figma export). Rules: straight blocks, 2 px radius only on
+ * interactive controls; yellow guides the action and never competes with content; status
+ * is always color + text + icon; visible 3 px focus; WCAG 2.2 AA.
+ */
+
 @custom-variant dark (&:is(.dark *));
 
-/* Design tokens (shadcn/ui, neutral base). High contrast for outdoor/mobile use. */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.38 0.11 255);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.88 0 0);
-  --input: oklch(0.88 0 0);
-  --ring: oklch(0.55 0.11 255);
+  /* Brand */
+  --li-blue: #12306b; /* Institucional 700 */
+  --li-deep: #0a1c42; /* Profundo 900 */
+  --li-yellow: #ffb81c; /* Acento 500 — acción */
+  --li-yellow-hover: #ffc54a;
+  --li-mist: #e3eaf5; /* Niebla 100 */
+  --li-fog: #f4f6f9; /* Superficie elevada */
+  --li-ink: #111827;
+  --li-muted: #657187;
+  --li-line: #d6dce6;
+  --li-field: #aeb7c5;
+
+  /* Status (always paired with text and icon) */
+  --li-success: #158054;
+  --li-success-bg: #e5f5ed;
+  --li-success-fg: #0b5d3b;
+  --li-warning: #d78a00;
+  --li-warning-bg: #fff3d6;
+  --li-warning-fg: #754c00;
+  --li-danger: #c63c3c;
+  --li-danger-bg: #fde8e8;
+  --li-danger-fg: #8c2222;
+  --li-info: #2563a9;
+  --li-neutral: #738096;
+
+  /* Motion */
+  --li-duration-fast: 120ms;
+  --li-duration: 200ms;
+  --li-duration-enter: 320ms;
+
+  /* shadcn/ui semantic mapping */
+  --radius: 2px;
+  --background: #ffffff;
+  --foreground: var(--li-ink);
+  --card: #ffffff;
+  --card-foreground: var(--li-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--li-ink);
+  --primary: var(--li-blue);
+  --primary-foreground: #ffffff;
+  --action: var(--li-yellow);
+  --action-foreground: var(--li-deep);
+  --secondary: var(--li-fog);
+  --secondary-foreground: var(--li-deep);
+  --muted: var(--li-fog);
+  --muted-foreground: var(--li-muted);
+  --accent: var(--li-mist);
+  --accent-foreground: var(--li-blue);
+  --destructive: var(--li-danger);
+  --border: var(--li-line);
+  --input: var(--li-field);
+  --ring: var(--li-blue);
 }
 
+/* Dark surfaces per the design system (elevated #07152F, border #294169). */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.72 0.12 255);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.75 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 15%);
-  --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.6 0.11 255);
+  --background: #0a1c42;
+  --foreground: #ffffff;
+  --card: #07152f;
+  --card-foreground: #ffffff;
+  --popover: #07152f;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: var(--li-deep);
+  --secondary: #07152f;
+  --secondary-foreground: #ffffff;
+  --muted: #07152f;
+  --muted-foreground: #9cacc9;
+  --accent: #294169;
+  --accent-foreground: #ffffff;
+  --border: #294169;
+  --input: #294169;
+  --ring: var(--li-yellow);
 }
 
 @theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Archivo', Arial, sans-serif;
+  --font-display: 'Archivo Black', 'Archivo', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -57,6 +99,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -67,17 +111,90 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-li-blue: var(--li-blue);
+  --color-li-deep: var(--li-deep);
+  --color-li-yellow: var(--li-yellow);
+  --color-li-yellow-hover: var(--li-yellow-hover);
+  --color-li-mist: var(--li-mist);
+  --color-li-fog: var(--li-fog);
+  --color-li-ink: var(--li-ink);
+  --color-li-muted: var(--li-muted);
+  --color-li-line: var(--li-line);
+  --color-li-success: var(--li-success);
+  --color-li-success-bg: var(--li-success-bg);
+  --color-li-success-fg: var(--li-success-fg);
+  --color-li-warning: var(--li-warning);
+  --color-li-warning-bg: var(--li-warning-bg);
+  --color-li-warning-fg: var(--li-warning-fg);
+  --color-li-danger: var(--li-danger);
+  --color-li-danger-bg: var(--li-danger-bg);
+  --color-li-danger-fg: var(--li-danger-fg);
+  --color-li-info: var(--li-info);
+  --color-li-neutral: var(--li-neutral);
+
+  /* Shape: blocks are square; 2 px only on interactive controls. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+
+  /* Elevation 01–04 */
+  --shadow-li-1: 0 1px 2px rgb(10 28 66 / 0.08);
+  --shadow-li-2: 0 4px 12px rgb(10 28 66 / 0.1);
+  --shadow-li-3: 0 14px 45px rgb(10 28 66 / 0.25);
+  --shadow-li-4: 0 22px 70px rgb(0 0 0 / 0.3);
+
+  /* Breakpoints: 480 · 768 · 1024 · 1280 · 1440 */
+  --breakpoint-xs: 30rem;
+  --breakpoint-sm: 48rem;
+  --breakpoint-md: 64rem;
+  --breakpoint-lg: 80rem;
+  --breakpoint-xl: 90rem;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* Focus: visible 3 px ring, never color alone. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Eyebrow: mono, tracked, preceded by a 24 × 3 px bar. */
+  .li-eyebrow {
+    @apply inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em];
+  }
+  .li-eyebrow::before {
+    content: '';
+    width: 24px;
+    height: 3px;
+    background: currentColor;
+  }
+  /* Data label: mono, uppercase (table headers, KPI labels). */
+  .li-label {
+    @apply font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground;
   }
 }

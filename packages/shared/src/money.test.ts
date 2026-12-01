@@ -9,6 +9,8 @@ describe('money', () => {
   });
 
   it('formats HNL for Honduras', () => {
-    expect(formatMoney({ amount: '1234.5', currency: 'HNL' })).toMatch(/1,234\.50/);
+    expect(formatMoney({ amount: '24580', currency: 'HNL' }).replace(/\u00a0/g, ' ')).toBe(
+      'L 24,580.00 HNL',
+    );
   });
 });

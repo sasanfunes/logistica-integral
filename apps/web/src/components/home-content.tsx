@@ -1,65 +1,74 @@
-import { CheckCircle2, CircleDashed, Truck } from 'lucide-react';
 import type * as React from 'react';
+import { BrandMark } from '@/components/brand/brand-mark';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Timeline, type TimelineItem } from '@/components/ui/timeline';
 
-const MILESTONES: { code: string; label: string; done: boolean }[] = [
-  { code: 'H0', label: 'Fundación técnica: monorepo, base de datos local, CI', done: true },
-  { code: 'H0b', label: 'Prueba comparativa de motores de optimización', done: false },
-  { code: 'H1', label: 'Catálogos, roles y permisos', done: false },
+const MILESTONES: TimelineItem[] = [
+  {
+    title: 'H0 · Fundación técnica',
+    detail: 'Monorepo, base de datos con permisos, CI y servicios base.',
+    state: 'done',
+  },
+  {
+    title: 'H0b · Prueba comparativa de motores',
+    detail: 'Código listo; falta la corrida con Google y HERE.',
+    state: 'current',
+  },
+  {
+    title: 'H1 · Catálogos, roles y permisos',
+    detail: 'Acceso con usuario, flota, sitios, productos y parámetros.',
+    state: 'pending',
+  },
 ];
 
 export function HomeContent(): React.JSX.Element {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:py-16">
-      <header className="flex items-center gap-3">
-        <span className="flex size-11 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <Truck aria-hidden className="size-6" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Logística Integral</h1>
-          <p className="text-muted-foreground">Planeación y ejecución de fletes</p>
+    <div className="flex min-h-dvh flex-col">
+      <header className="relative overflow-hidden bg-li-deep text-white">
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:48px_48px]"
+        />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-8 sm:px-8 sm:py-12 lg:px-20">
+          <BrandMark tone="dark" />
+          <div className="max-w-3xl">
+            <span className="li-eyebrow text-li-yellow">Etapa 1 · Empresas del grupo</span>
+            <h1 className="mt-5 font-display text-[clamp(44px,8vw,80px)] leading-[0.92] tracking-[-0.04em]">
+              FLETES EN <em className="text-li-yellow not-italic">CONTROL.</em>
+            </h1>
+            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#d8e0ee]">
+              Planeación y ejecución de fletes para Odessa y Global Trade / Construnova, con flota
+              propia en Cortés y El Progreso.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button disabled>Iniciar sesión</Button>
+              <p className="text-sm text-[#9cacc9]">El acceso con usuario llega en el hito H1.</p>
+            </div>
+          </div>
+        </div>
+        <div aria-hidden className="absolute -right-10 -bottom-10 hidden h-48 w-48 lg:block">
+          <span className="absolute right-10 bottom-10 block size-0 border-t-[96px] border-r-[96px] border-t-li-yellow border-r-li-yellow border-b-[96px] border-l-[96px] border-b-transparent border-l-transparent" />
         </div>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Etapa 1 · Empresas del grupo</CardTitle>
-          <CardDescription>
-            Servicio a Odessa y Global Trade / Construnova con flota propia en Cortés y El Progreso.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ul className="flex flex-col gap-3" aria-label="Avance por hito">
-            {MILESTONES.map((m) => (
-              <li key={m.code} className="flex items-start gap-3">
-                {m.done ? (
-                  <CheckCircle2
-                    aria-label="Completado"
-                    className="mt-0.5 size-5 shrink-0 text-primary"
-                  />
-                ) : (
-                  <CircleDashed
-                    aria-label="Pendiente"
-                    className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-                  />
-                )}
-                <span>
-                  <strong className="mr-2">{m.code}</strong>
-                  {m.label}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8 lg:px-20">
+        <SectionTitle
+          eyebrow="Avance del proyecto"
+          title="Construcción por hitos"
+          description="Cada hito termina con pruebas y una demostración antes de pasar al siguiente."
+        />
+        <Timeline items={MILESTONES} className="mt-8 max-w-xl" />
+      </main>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Button size="lg" disabled>
-          Iniciar sesión
-        </Button>
-        <p className="text-sm text-muted-foreground">El acceso con usuario llega en el hito H1.</p>
-      </div>
-    </main>
+      <footer className="bg-li-deep text-white">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-8 lg:px-20">
+          <BrandMark tone="dark" compact />
+          <span className="font-mono text-[11px] tracking-[0.08em] text-[#9cacc9]">
+            ETAPA 1 · DATOS DE PRUEBA
+          </span>
+        </div>
+      </footer>
+    </div>
   );
 }

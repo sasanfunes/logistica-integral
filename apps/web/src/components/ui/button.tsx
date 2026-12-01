@@ -3,26 +3,27 @@ import { Slot } from 'radix-ui';
 import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
+// Design system: yellow = the main action; blue = secondary; 2 px radius; 44 px touch target.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+  "inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[2px] border border-transparent text-[13px] font-bold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
-        destructive: 'bg-destructive text-white shadow-xs hover:bg-destructive/90',
-        outline: 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
-        secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+        primary:
+          'border-li-yellow bg-li-yellow text-li-deep hover:border-li-yellow-hover hover:bg-li-yellow-hover',
+        secondary: 'bg-li-blue text-white hover:bg-li-deep',
+        outline: 'border-li-blue bg-transparent text-li-blue hover:bg-li-mist',
+        text: 'bg-transparent text-li-blue hover:bg-li-fog',
+        destructive: 'bg-li-danger text-white hover:bg-li-danger-fg',
+        'on-dark': 'border-white/40 bg-transparent text-white hover:border-white',
       },
       size: {
-        default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-        sm: 'h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
-        lg: 'h-11 rounded-md px-6 has-[>svg]:px-4',
-        icon: 'size-9',
+        default: 'min-h-11 px-[18px]',
+        sm: 'min-h-9 px-3 text-xs',
+        icon: 'size-11',
       },
     },
-    defaultVariants: { variant: 'default', size: 'default' },
+    defaultVariants: { variant: 'primary', size: 'default' },
   },
 );
 

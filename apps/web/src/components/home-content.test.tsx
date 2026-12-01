@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { HomeContent } from './home-content';
 
 describe('HomeContent', () => {
-  it('renders the Spanish landing content', () => {
+  it('renders the brand, the Spanish headline and the milestones', () => {
     render(<HomeContent />);
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Logística Integral' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Planeación y ejecución de fletes')).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Logística Integral' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('FLETES EN CONTROL.');
     expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeDisabled();
+    expect(screen.getByText('Completado')).toBeInTheDocument();
+    expect(screen.getByText('En curso')).toBeInTheDocument();
   });
 });

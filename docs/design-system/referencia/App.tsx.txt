@@ -1,0 +1,1926 @@
+import { useState, type ReactNode } from "react";
+
+type IconName =
+  | "grid"
+  | "palette"
+  | "type"
+  | "box"
+  | "layers"
+  | "chart"
+  | "check"
+  | "search"
+  | "bell"
+  | "chevron"
+  | "arrow"
+  | "download"
+  | "truck"
+  | "package"
+  | "users"
+  | "warehouse"
+  | "more"
+  | "calendar"
+  | "filter"
+  | "plus"
+  | "close"
+  | "info"
+  | "warning"
+  | "success"
+  | "error";
+
+function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
+  const paths: Record<IconName, ReactNode> = {
+    grid: (
+      <>
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" />
+      </>
+    ),
+    palette: (
+      <>
+        <circle cx="13.5" cy="6.5" r="1" />
+        <circle cx="17.5" cy="10.5" r="1" />
+        <circle cx="8.5" cy="7.5" r="1" />
+        <path d="M12 3a9 9 0 1 0 0 18h1.5a1.5 1.5 0 0 0 0-3H12a2 2 0 0 1 0-4h2.5A6.5 6.5 0 0 0 21 7.5C21 5 17 3 12 3Z" />
+      </>
+    ),
+    type: (
+      <>
+        <path d="M4 5V3h16v2M8 21h8M12 3v18" />
+      </>
+    ),
+    box: (
+      <>
+        <path d="m21 8-9-5-9 5 9 5 9-5Z" />
+        <path d="m3 8 9 5 9-5M12 13v9M21 8v9l-9 5-9-5V8" />
+      </>
+    ),
+    layers: (
+      <>
+        <path d="m12 2 9 5-9 5-9-5 9-5Z" />
+        <path d="m3 12 9 5 9-5M3 17l9 5 9-5" />
+      </>
+    ),
+    chart: (
+      <>
+        <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
+      </>
+    ),
+    check: <path d="m5 12 4 4L19 6" />,
+    search: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </>
+    ),
+    bell: (
+      <>
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+      </>
+    ),
+    chevron: <path d="m9 18 6-6-6-6" />,
+    arrow: (
+      <>
+        <path d="M5 12h14M14 7l5 5-5 5" />
+      </>
+    ),
+    download: (
+      <>
+        <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+      </>
+    ),
+    truck: (
+      <>
+        <path d="M10 17h4V5H2v12h3M14 9h4l4 4v4h-3" />
+        <circle cx="7.5" cy="17.5" r="2.5" />
+        <circle cx="16.5" cy="17.5" r="2.5" />
+      </>
+    ),
+    package: (
+      <>
+        <path d="m21 8-9-5-9 5 9 5 9-5Z" />
+        <path d="m3 8 9 5 9-5M12 13v9M3 8v9l9 5 9-5V8" />
+      </>
+    ),
+    users: (
+      <>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </>
+    ),
+    warehouse: (
+      <>
+        <path d="M3 21V8l9-5 9 5v13M7 21v-9h10v9M7 16h10" />
+      </>
+    ),
+    more: (
+      <>
+        <circle cx="5" cy="12" r="1" />
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+      </>
+    ),
+    calendar: (
+      <>
+        <rect x="3" y="5" width="18" height="16" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </>
+    ),
+    filter: <path d="M4 5h16l-6 7v6l-4 2v-8L4 5Z" />,
+    plus: <path d="M12 5v14M5 12h14" />,
+    close: (
+      <>
+        <path d="m6 6 12 12M18 6 6 18" />
+      </>
+    ),
+    info: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6M12 7h.01" />
+      </>
+    ),
+    warning: (
+      <>
+        <path d="M12 3 2 21h20L12 3Z" />
+        <path d="M12 9v5M12 18h.01" />
+      </>
+    ),
+    success: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12 3 3 5-6" />
+      </>
+    ),
+    error: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m9 9 6 6M15 9l-6 6" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      {paths[name]}
+    </svg>
+  );
+}
+
+function BrandMark({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`brand-mark ${compact ? "compact" : ""}`} aria-label="Logística Integral">
+      <span className="brand-symbol">
+        <i />
+        <b />
+      </span>
+      {!compact && (
+        <span className="brand-name">
+          LOGÍSTICA
+          <br />
+          INTEGRAL
+        </span>
+      )}
+    </div>
+  );
+}
+
+const nav = [
+  { id: "overview", label: "Introducción", icon: "grid" as IconName },
+  { id: "foundations", label: "Fundamentos", icon: "palette" as IconName },
+  { id: "typography", label: "Tipografía", icon: "type" as IconName },
+  { id: "components", label: "Componentes", icon: "box" as IconName },
+  { id: "patterns", label: "Patrones de producto", icon: "layers" as IconName },
+  { id: "data", label: "Visualización", icon: "chart" as IconName },
+  { id: "content", label: "Contenido y voz", icon: "type" as IconName },
+  { id: "accessibility", label: "Accesibilidad", icon: "check" as IconName },
+];
+
+function SectionTitle({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="section-title">
+      <span className="eyebrow">{eyebrow}</span>
+      <h2>{title}</h2>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+function ColorToken({
+  name,
+  value,
+  className,
+  dark = false,
+}: {
+  name: string;
+  value: string;
+  className: string;
+  dark?: boolean;
+}) {
+  return (
+    <div className={`color-token ${className} ${dark ? "dark" : ""}`}>
+      <span className="color-role">{name}</span>
+      <span className="color-value">{value}</span>
+    </div>
+  );
+}
+
+function App() {
+  const [active, setActive] = useState("overview");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [toast, setToast] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("Resumen");
+
+  const jumpTo = (id: string) => {
+    setActive(id);
+    setMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <div className="design-system">
+      <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
+        <div className="sidebar-brand">
+          <BrandMark />
+          <span className="version">
+            DESIGN SYSTEM
+            <br />
+            <b>V 1.0</b>
+          </span>
+        </div>
+        <nav aria-label="Secciones del sistema">
+          <span className="nav-label">BASE</span>
+          {nav.slice(0, 3).map((item) => (
+            <button
+              key={item.id}
+              className={active === item.id ? "active" : ""}
+              onClick={() => jumpTo(item.id)}
+            >
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+          <span className="nav-label">SISTEMA</span>
+          {nav.slice(3).map((item) => (
+            <button
+              key={item.id}
+              className={active === item.id ? "active" : ""}
+              onClick={() => jumpTo(item.id)}
+            >
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-note">
+          <span>PRINCIPIO 01</span>
+          <p>
+            La interfaz sostiene.
+            <br />
+            La acción mueve.
+          </p>
+        </div>
+      </aside>
+
+      <div className="main-shell">
+        <header className="topbar">
+          <button
+            className="menu-button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Abrir menú"
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+          <div className="breadcrumb">
+            <span>LOGÍSTICA INTEGRAL</span>
+            <Icon name="chevron" size={14} />
+            <b>DESIGN SYSTEM</b>
+          </div>
+          <div className="top-actions">
+            <button className="icon-button" aria-label="Buscar">
+              <Icon name="search" />
+            </button>
+            <button className="icon-button notification" aria-label="Notificaciones">
+              <Icon name="bell" />
+              <i />
+            </button>
+            <div className="avatar">AM</div>
+            <div className="user">
+              <b>Andrea M.</b>
+              <span>Diseño de producto</span>
+            </div>
+          </div>
+        </header>
+
+        <main>
+          <section id="overview" className="hero">
+            <div className="hero-grid" />
+            <div className="hero-copy">
+              <span className="hero-kicker">SISTEMA DE DISEÑO · V 1.0</span>
+              <h1>
+                OPERACIONES
+                <br />
+                EN <em>CONTROL.</em>
+              </h1>
+              <p>
+                Un lenguaje de producto preciso y escalable para construir sistemas ERP, CRM y
+                herramientas de operación logística.
+              </p>
+              <div className="hero-actions">
+                <button className="button primary" onClick={() => jumpTo("foundations")}>
+                  Explorar fundamentos <Icon name="arrow" />
+                </button>
+                <button className="button ghost">
+                  <Icon name="download" /> Descargar librería
+                </button>
+              </div>
+              <div className="hero-meta">
+                <span>
+                  <b>72</b> COMPONENTES
+                </span>
+                <span>
+                  <b>12</b> PATRONES
+                </span>
+                <span>
+                  <b>AA</b> ACCESIBILIDAD
+                </span>
+              </div>
+            </div>
+            <div className="hero-visual" aria-hidden="true">
+              <div className="hero-l" />
+              <div className="hero-triangle" />
+              <span className="axis axis-x">BASE / INFRAESTRUCTURA</span>
+              <span className="axis axis-y">AVANCE / ACCIÓN</span>
+              <span className="coordinate">04 × 04</span>
+            </div>
+          </section>
+
+          <section id="foundations" className="content-section">
+            <SectionTitle
+              eyebrow="01 · FUNDAMENTOS"
+              title="Una base firme para cada producto"
+              description="Los tokens convierten la identidad de Logística Integral en decisiones consistentes, medibles y reutilizables."
+            />
+            <div className="subhead">
+              <h3>COLOR</h3>
+              <span>El amarillo orienta la acción; nunca compite con el contenido.</span>
+            </div>
+            <div className="color-grid">
+              <ColorToken name="INSTITUCIONAL / 700" value="#12306B" className="blue" dark />
+              <ColorToken name="ACENTO / 500" value="#FFB81C" className="yellow" />
+              <ColorToken name="PROFUNDO / 900" value="#0A1C42" className="deep" dark />
+              <ColorToken name="NIEBLA / 100" value="#E3EAF5" className="mist" />
+              <ColorToken name="SUPERFICIE / 000" value="#FFFFFF" className="white" />
+            </div>
+            <div className="foundation-grid">
+              <div className="token-panel">
+                <div className="panel-head">
+                  <h3>ESCALA DE ESPACIADO</h3>
+                  <span>BASE 4 PX</span>
+                </div>
+                {[4, 8, 12, 16, 24, 32].map((n) => (
+                  <div className="space-row" key={n}>
+                    <code>{String(n / 4).padStart(2, "0")}</code>
+                    <span style={{ width: `${n * 3}px` }} />
+                    <b>{n} px</b>
+                  </div>
+                ))}
+              </div>
+              <div className="token-panel">
+                <div className="panel-head">
+                  <h3>PRINCIPIOS VISUALES</h3>
+                  <span>03 REGLAS</span>
+                </div>
+                <div className="principle">
+                  <b>01</b>
+                  <div>
+                    <strong>Ángulos precisos</strong>
+                    <p>Bloques rectos. Radio de 2 px solo en controles interactivos.</p>
+                  </div>
+                </div>
+                <div className="principle">
+                  <b>02</b>
+                  <div>
+                    <strong>Jerarquía operativa</strong>
+                    <p>El dato crítico siempre precede al detalle descriptivo.</p>
+                  </div>
+                </div>
+                <div className="principle">
+                  <b>03</b>
+                  <div>
+                    <strong>Movimiento dirigido</strong>
+                    <p>El triángulo amarillo señala avance, estado o siguiente acción.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="token-system-grid">
+              <article className="token-card semantic-card">
+                <header>
+                  <span>COLOR SEMÁNTICO</span>
+                  <code>STATUS TOKENS</code>
+                </header>
+                {[
+                  ["ÉXITO", "#158054", "Operación completada"],
+                  ["ERROR", "#C63C3C", "Falla o bloqueo"],
+                  ["ADVERTENCIA", "#D78A00", "Requiere atención"],
+                  ["INFORMACIÓN", "#2563A9", "Contexto relevante"],
+                  ["NEUTRO", "#657187", "Estado sin prioridad"],
+                ].map(([name, color, use]) => (
+                  <div className="semantic-row" key={name}>
+                    <i style={{ background: color }} />
+                    <b>{name}</b>
+                    <span>{use}</span>
+                    <code>{color}</code>
+                  </div>
+                ))}
+              </article>
+              <article className="token-card theme-card">
+                <header>
+                  <span>TEMAS Y SUPERFICIES</span>
+                  <code>LIGHT / DARK</code>
+                </header>
+                <div className="theme-preview light-theme">
+                  <small>LIGHT</small>
+                  <div>
+                    <i />
+                    <span>
+                      <b>Superficie elevada</b>
+                      <em>Fondo #F4F6F9 · Borde #D6DCE6</em>
+                    </span>
+                  </div>
+                </div>
+                <div className="theme-preview dark-theme">
+                  <small>DARK</small>
+                  <div>
+                    <i />
+                    <span>
+                      <b>Superficie elevada</b>
+                      <em>Fondo #07152F · Borde #294169</em>
+                    </span>
+                  </div>
+                </div>
+                <div className="overlay-scale">
+                  <span>OVERLAY</span>
+                  <i>20%</i>
+                  <i>40%</i>
+                  <i>72%</i>
+                </div>
+              </article>
+              <article className="token-card grid-card">
+                <header>
+                  <span>GRID Y BREAKPOINTS</span>
+                  <code>RESPONSIVE</code>
+                </header>
+                <div className="grid-preview">
+                  {Array.from({ length: 12 }, (_, index) => (
+                    <i key={index} />
+                  ))}
+                </div>
+                <div className="token-table">
+                  <span>
+                    <b>DESKTOP</b> 12 col · 24 gutter · 80 margen
+                  </span>
+                  <span>
+                    <b>TABLET</b> 8 col · 20 gutter · 32 margen
+                  </span>
+                  <span>
+                    <b>MÓVIL</b> 4 col · 16 gutter · 20 margen
+                  </span>
+                  <code>480 · 768 · 1024 · 1280 · 1440</code>
+                </div>
+              </article>
+              <article className="token-card technical-card">
+                <header>
+                  <span>FORMA Y ELEVACIÓN</span>
+                  <code>RADIUS / SHADOW / Z</code>
+                </header>
+                <div className="radius-row">
+                  <i className="r0">0</i>
+                  <i className="r2">2</i>
+                  <i className="r4">4</i>
+                  <i className="rfull">FULL</i>
+                </div>
+                <div className="elevation-row">
+                  <i>01</i>
+                  <i>02</i>
+                  <i>03</i>
+                  <i>04</i>
+                </div>
+                <div className="z-row">
+                  <span>BASE 0</span>
+                  <span>STICKY 20</span>
+                  <span>OVERLAY 50</span>
+                  <span>MODAL 100</span>
+                </div>
+              </article>
+              <article className="token-card motion-card">
+                <header>
+                  <span>MOVIMIENTO Y ESTADOS</span>
+                  <code>MOTION TOKENS</code>
+                </header>
+                <div className="motion-line">
+                  <b>RÁPIDO</b>
+                  <i style={{ animationDuration: "120ms" }} />
+                  <code>120 ms</code>
+                </div>
+                <div className="motion-line">
+                  <b>ESTÁNDAR</b>
+                  <i style={{ animationDuration: "200ms" }} />
+                  <code>200 ms</code>
+                </div>
+                <div className="motion-line">
+                  <b>ENTRADA</b>
+                  <i style={{ animationDuration: "320ms" }} />
+                  <code>320 ms</code>
+                </div>
+                <div className="state-opacity">
+                  <span>HOVER 8%</span>
+                  <span>PRESSED 16%</span>
+                  <span>DISABLED 40%</span>
+                  <span>FOCUS 3 PX</span>
+                </div>
+              </article>
+              <article className="token-card icon-card">
+                <header>
+                  <span>ICONOGRAFÍA</span>
+                  <code>OUTLINE / 1.7 PX</code>
+                </header>
+                <div className="icon-set">
+                  {(
+                    [
+                      "truck",
+                      "package",
+                      "users",
+                      "warehouse",
+                      "calendar",
+                      "search",
+                      "bell",
+                      "filter",
+                    ] as IconName[]
+                  ).map((icon) => (
+                    <i key={icon}>
+                      <Icon name={icon} size={20} />
+                    </i>
+                  ))}
+                </div>
+                <p>
+                  16 px interfaz compacta · 20 px estándar · 24 px énfasis. No mezclar relleno y
+                  línea.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section id="typography" className="content-section tinted">
+            <SectionTitle
+              eyebrow="02 · TIPOGRAFÍA"
+              title="Voz directa. Datos inequívocos."
+              description="Tres familias tipográficas con funciones específicas permiten escanear una interfaz compleja sin perder contexto."
+            />
+            <div className="type-specimen display">
+              <div>
+                <span>DISPLAY / ARCHIVO BLACK</span>
+                <code>64 / 0.94</code>
+              </div>
+              <p>
+                CONTROL DE
+                <br />
+                PUNTA A PUNTA
+              </p>
+            </div>
+            <div className="type-columns">
+              <div className="type-specimen body">
+                <div>
+                  <span>INTERFAZ / ARCHIVO</span>
+                  <code>16 / 1.5</code>
+                </div>
+                <h3>Información que permite decidir</h3>
+                <p>
+                  Usa lenguaje concreto, verbos de acción y cifras verificables. La interfaz explica
+                  el estado actual y la siguiente acción disponible.
+                </p>
+                <small>Regular 400 · Semibold 600 · Bold 700</small>
+              </div>
+              <div className="type-specimen mono">
+                <div>
+                  <span>DATOS / IBM PLEX MONO</span>
+                  <code>13 / 1.4</code>
+                </div>
+                <p>
+                  GUÍA&nbsp;&nbsp;&nbsp;&nbsp;LI-2026-000184
+                  <br />
+                  UNIDAD&nbsp;&nbsp;ECO-014
+                  <br />
+                  PESO&nbsp;&nbsp;&nbsp;&nbsp;18.4 KG
+                  <br />
+                  ETA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;05 NOV · 14:30
+                </p>
+                <small>Identificadores · fechas · medidas · estados técnicos</small>
+              </div>
+            </div>
+            <div className="type-scale">
+              {[
+                ["H1", "48 / 48", "Operación nacional"],
+                ["H2", "40 / 42", "Control de embarques"],
+                ["H3", "32 / 36", "Resumen operativo"],
+                ["H4", "24 / 30", "Actividad reciente"],
+                ["H5", "20 / 26", "Datos de la unidad"],
+                ["H6", "16 / 22", "Documentación"],
+                ["BODY", "14 / 21", "Información para tomar decisiones con claridad."],
+                ["LABEL", "12 / 16", "FECHA DE ENTREGA"],
+                ["CAPTION", "10 / 14", "Actualizado hace 5 minutos"],
+                ["CODE", "12 / 18", "LI-2026-000184"],
+              ].map(([style, metric, sample]) => (
+                <div className={`type-row type-${style.toLowerCase()}`} key={style}>
+                  <code>{style}</code>
+                  <span>{sample}</span>
+                  <b>{metric}</b>
+                </div>
+              ))}
+              <footer>
+                <span>PESOS</span>
+                <b>400 Regular</b>
+                <b>500 Medium</b>
+                <b>600 Semibold</b>
+                <b>700 Bold</b>
+                <code>TRACKING: −2% / 0 / +8%</code>
+              </footer>
+            </div>
+          </section>
+
+          <section id="components" className="content-section">
+            <SectionTitle
+              eyebrow="03 · COMPONENTES"
+              title="Biblioteca completa de interfaz"
+              description="Un catálogo de componentes, variantes y estados para construir productos empresariales completos sin inventar patrones en cada proyecto."
+            />
+            <div className="inventory-strip">
+              <div>
+                <b>54</b>
+                <span>COMPONENTES</span>
+              </div>
+              <div>
+                <b>186</b>
+                <span>VARIANTES</span>
+              </div>
+              <div>
+                <b>08</b>
+                <span>CATEGORÍAS</span>
+              </div>
+              <div>
+                <b>100%</b>
+                <span>AUTO LAYOUT</span>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>ACCIONES</span>
+                <code>BUTTON / ICON BUTTON / SPLIT</code>
+              </div>
+              <div className="component-demo button-demo">
+                <button className="button primary">
+                  Crear embarque <Icon name="plus" />
+                </button>
+                <button className="button secondary">Asignar unidad</button>
+                <button className="button outline">
+                  Ver detalle <Icon name="arrow" />
+                </button>
+                <button className="button text">Cancelar</button>
+                <button className="button primary" disabled>
+                  Procesando...
+                </button>
+                <button className="square-action" aria-label="Más acciones">
+                  <Icon name="more" />
+                </button>
+                <div className="split-button">
+                  <button>Exportar</button>
+                  <button aria-label="Opciones de exportación">
+                    <Icon name="chevron" size={15} />
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>ENTRADA DE DATOS</span>
+                <code>INPUT / SELECT / TEXTAREA / DATE</code>
+              </div>
+              <div className="component-demo">
+                <div className="form-demo">
+                  <label>
+                    <span>Cliente</span>
+                    <input defaultValue="Manufactura Norte S.A." />
+                  </label>
+                  <label>
+                    <span>Tipo de servicio</span>
+                    <div className="select-control">
+                      Transporte dedicado <Icon name="chevron" />
+                    </div>
+                  </label>
+                  <label>
+                    <span>Buscar guía o unidad</span>
+                    <div className="input-icon">
+                      <Icon name="search" />
+                      <input placeholder="Ej. LI-2026-00184" />
+                    </div>
+                    <small>Ingresa al menos 4 caracteres</small>
+                  </label>
+                  <label>
+                    <span>Fecha de recolección</span>
+                    <div className="select-control">
+                      05 / 11 / 2026 <Icon name="calendar" />
+                    </div>
+                  </label>
+                  <label className="field-error">
+                    <span>RFC del cliente</span>
+                    <input defaultValue="MIN020304" aria-invalid="true" />
+                    <small>Ingresa un RFC válido de 12 o 13 caracteres</small>
+                  </label>
+                  <label>
+                    <span>Referencia</span>
+                    <input value="Generada automáticamente" disabled readOnly />
+                  </label>
+                </div>
+                <label className="textarea-field">
+                  <span>
+                    Instrucciones de entrega <i>OPCIONAL</i>
+                  </span>
+                  <textarea
+                    defaultValue="Entregar únicamente en el andén 04. Solicitar firma y evidencia fotográfica."
+                    maxLength={240}
+                  />
+                  <small>84 / 240 caracteres</small>
+                </label>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>SELECCIÓN</span>
+                <code>CHECKBOX / RADIO / SWITCH / CHIPS</code>
+              </div>
+              <div className="component-demo selection-demo">
+                <div className="selection-group">
+                  <span className="demo-caption">TIPO DE EVIDENCIA</span>
+                  <label className="check-control">
+                    <input type="checkbox" defaultChecked />
+                    <i />
+                    Fotografía de entrega
+                  </label>
+                  <label className="check-control">
+                    <input type="checkbox" />
+                    <i />
+                    Firma del receptor
+                  </label>
+                  <label className="check-control disabled">
+                    <input type="checkbox" disabled />
+                    <i />
+                    Sello digital
+                  </label>
+                </div>
+                <div className="selection-group">
+                  <span className="demo-caption">PRIORIDAD</span>
+                  <label className="radio-control">
+                    <input type="radio" name="priority" defaultChecked />
+                    <i />
+                    Estándar
+                  </label>
+                  <label className="radio-control">
+                    <input type="radio" name="priority" />
+                    <i />
+                    Urgente
+                  </label>
+                </div>
+                <div className="selection-group">
+                  <span className="demo-caption">PREFERENCIAS</span>
+                  <label className="switch-control">
+                    <input type="checkbox" defaultChecked />
+                    <i />
+                    Notificar al cliente
+                  </label>
+                  <label className="switch-control">
+                    <input type="checkbox" />
+                    <i />
+                    Requiere custodia
+                  </label>
+                </div>
+                <div className="chip-group">
+                  <button className="chip active">Transporte</button>
+                  <button className="chip">Almacenaje</button>
+                  <button className="chip">Distribución</button>
+                  <button className="chip">
+                    Monterrey <Icon name="close" size={13} />
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>NAVEGACIÓN</span>
+                <code>TABS / BREADCRUMB / STEPPER / PAGINATION</code>
+              </div>
+              <div className="component-demo navigation-demo">
+                <div className="tabs" role="tablist">
+                  {["Resumen", "Actividad", "Documentos", "Incidencias"].map((tab) => (
+                    <button
+                      key={tab}
+                      className={activeTab === tab ? "active" : ""}
+                      onClick={() => setActiveTab(tab)}
+                    >
+                      {tab}
+                      {tab === "Incidencias" && <b>2</b>}
+                    </button>
+                  ))}
+                </div>
+                <div className="breadcrumb-demo">
+                  <button>Operaciones</button>
+                  <Icon name="chevron" size={13} />
+                  <button>Embarques</button>
+                  <Icon name="chevron" size={13} />
+                  <b>LI-2026-000184</b>
+                </div>
+                <div className="stepper">
+                  <div className="complete">
+                    <i>
+                      <Icon name="check" size={13} />
+                    </i>
+                    <span>Datos generales</span>
+                  </div>
+                  <div className="active">
+                    <i>2</i>
+                    <span>Ruta y carga</span>
+                  </div>
+                  <div>
+                    <i>3</i>
+                    <span>Unidad</span>
+                  </div>
+                  <div>
+                    <i>4</i>
+                    <span>Confirmación</span>
+                  </div>
+                </div>
+                <div className="pagination">
+                  <button disabled>ANTERIOR</button>
+                  <button className="active">1</button>
+                  <button>2</button>
+                  <button>3</button>
+                  <span>…</span>
+                  <button>12</button>
+                  <button>SIGUIENTE</button>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>DATOS</span>
+                <code>TABLE / SORT / BULK ACTIONS</code>
+              </div>
+              <div className="component-demo">
+                <div className="table-toolbar">
+                  <div className="toolbar-search">
+                    <Icon name="search" />
+                    <span>Buscar embarque...</span>
+                  </div>
+                  <button>
+                    <Icon name="filter" /> Filtros <b>2</b>
+                  </button>
+                  <button>
+                    <Icon name="download" /> Exportar
+                  </button>
+                </div>
+                <div className="data-table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>
+                          <span className="fake-checkbox" />
+                        </th>
+                        <th>GUÍA ↕</th>
+                        <th>CLIENTE</th>
+                        <th>RUTA</th>
+                        <th>ESTADO</th>
+                        <th>ETA</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        ["LI-000184", "Manufactura Norte", "QRO → MTY", "EN RUTA", "HOY · 14:30"],
+                        ["LI-000183", "Acero Central", "SLP → GDL", "DEMORA", "HOY · 16:45"],
+                        ["LI-000182", "Textiles Uno", "CDMX → PUE", "ENTREGADO", "10:12"],
+                        ["LI-000181", "Grupo Delta", "MTY → LDO", "PROGRAMADO", "MAÑANA · 08:00"],
+                      ].map((row, index) => (
+                        <tr key={row[0]}>
+                          <td>
+                            <span className={`fake-checkbox ${index === 0 ? "checked" : ""}`}>
+                              {index === 0 && <Icon name="check" size={11} />}
+                            </span>
+                          </td>
+                          <td>
+                            <b>{row[0]}</b>
+                          </td>
+                          <td>{row[1]}</td>
+                          <td>{row[2]}</td>
+                          <td>
+                            <span
+                              className={`badge ${
+                                row[3] === "ENTREGADO"
+                                  ? "success"
+                                  : row[3] === "DEMORA"
+                                    ? "warning"
+                                    : row[3] === "EN RUTA"
+                                      ? "info"
+                                      : "neutral"
+                              }`}
+                            >
+                              {row[3]}
+                            </span>
+                          </td>
+                          <td>
+                            <code>{row[4]}</code>
+                          </td>
+                          <td>
+                            <Icon name="more" />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>CONTENEDORES</span>
+                <code>CARD / KPI / ACCORDION / TIMELINE</code>
+              </div>
+              <div className="component-demo">
+                <div className="card-grid">
+                  <article className="kpi-card">
+                    <span>UNIDADES ACTIVAS</span>
+                    <b>128</b>
+                    <p>
+                      <i>+8.2%</i> vs. mes anterior
+                    </p>
+                    <Icon name="truck" />
+                  </article>
+                  <article className="entity-card">
+                    <div className="entity-icon">
+                      <Icon name="warehouse" />
+                    </div>
+                    <div>
+                      <span>CEDIS MONTERREY</span>
+                      <b>84% de ocupación</b>
+                      <p>1,842 / 2,200 posiciones</p>
+                    </div>
+                    <Icon name="more" />
+                  </article>
+                </div>
+                <div className="accordion">
+                  <details open>
+                    <summary>
+                      Información de la carga <Icon name="chevron" />
+                    </summary>
+                    <div className="accordion-body">
+                      <span>
+                        <b>TIPO</b>Carga general
+                      </span>
+                      <span>
+                        <b>PESO</b>18.4 t
+                      </span>
+                      <span>
+                        <b>VOLUMEN</b>62.5 m³
+                      </span>
+                    </div>
+                  </details>
+                  <details>
+                    <summary>
+                      Documentación <Icon name="chevron" />
+                    </summary>
+                  </details>
+                </div>
+                <div className="timeline">
+                  <div className="done">
+                    <i>
+                      <Icon name="check" size={12} />
+                    </i>
+                    <span>
+                      <b>Salida de origen</b>
+                      <small>QRO-01 · 08:24</small>
+                    </span>
+                  </div>
+                  <div className="current">
+                    <i />
+                    <span>
+                      <b>En tránsito</b>
+                      <small>Carretera 57 · Hace 12 min</small>
+                    </span>
+                  </div>
+                  <div>
+                    <i />
+                    <span>
+                      <b>Llegada a destino</b>
+                      <small>Estimada · 14:30</small>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>FEEDBACK</span>
+                <code>BADGE / ALERT / TOAST / PROGRESS</code>
+              </div>
+              <div className="component-demo status-demo">
+                <div className="badges">
+                  <span className="badge neutral">PROGRAMADO</span>
+                  <span className="badge info">EN RUTA</span>
+                  <span className="badge success">ENTREGADO</span>
+                  <span className="badge warning">DEMORA</span>
+                  <span className="badge danger">INCIDENCIA</span>
+                </div>
+                <div className="alerts">
+                  <div className="alert alert-info">
+                    <Icon name="info" />
+                    <div>
+                      <b>Actualización disponible</b>
+                      <p>Hay 3 cambios de estatus pendientes de sincronizar.</p>
+                    </div>
+                    <Icon name="close" />
+                  </div>
+                  <div className="alert alert-warning">
+                    <Icon name="warning" />
+                    <div>
+                      <b>Capacidad por confirmar</b>
+                      <p>La unidad seleccionada está al 86% de capacidad.</p>
+                    </div>
+                    <Icon name="close" />
+                  </div>
+                </div>
+                <div className="progress-set">
+                  <div>
+                    <span>
+                      Capacidad de unidad <b>68%</b>
+                    </span>
+                    <i>
+                      <b style={{ width: "68%" }} />
+                    </i>
+                  </div>
+                  <div>
+                    <span>
+                      Carga de documentos <b>3 de 4</b>
+                    </span>
+                    <i>
+                      <b className="warning-progress" style={{ width: "75%" }} />
+                    </i>
+                  </div>
+                </div>
+                <button
+                  className="text-link"
+                  onClick={() => {
+                    setToast(true);
+                    window.setTimeout(() => setToast(false), 3000);
+                  }}
+                >
+                  Mostrar notificación de ejemplo <Icon name="arrow" />
+                </button>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>ARCHIVOS Y VACÍOS</span>
+                <code>UPLOAD / EMPTY / SKELETON</code>
+              </div>
+              <div className="component-demo utility-grid">
+                <div className="file-upload">
+                  <Icon name="download" size={24} />
+                  <b>Arrastra tus archivos aquí</b>
+                  <p>PDF, JPG o PNG · Máximo 10 MB</p>
+                  <button>Seleccionar archivos</button>
+                </div>
+                <div className="empty-state">
+                  <div>
+                    <Icon name="package" size={28} />
+                  </div>
+                  <b>No hay embarques programados</b>
+                  <p>Crea el primer embarque para comenzar a planear la operación.</p>
+                  <button className="button primary">
+                    Crear embarque <Icon name="plus" />
+                  </button>
+                </div>
+                <div className="skeleton-card" aria-label="Contenido cargando">
+                  <i />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>CONTROLES AVANZADOS</span>
+                <code>COMBOBOX / SLIDER / STEPPER / OTP</code>
+              </div>
+              <div className="component-demo advanced-controls">
+                <label className="advanced-field">
+                  <span>Centro de distribución</span>
+                  <div className="combobox">
+                    <Icon name="search" />
+                    <input defaultValue="CEDIS Monterrey" aria-label="Centro de distribución" />
+                    <Icon name="chevron" />
+                  </div>
+                  <div className="combo-options">
+                    <button>
+                      <b>CEDIS Monterrey</b>
+                      <small>MTY-01 · Nuevo León</small>
+                      <Icon name="check" />
+                    </button>
+                    <button>
+                      <b>CEDIS Guadalajara</b>
+                      <small>GDL-02 · Jalisco</small>
+                    </button>
+                  </div>
+                </label>
+                <label className="advanced-field">
+                  <span>
+                    Capacidad utilizada <b>68%</b>
+                  </span>
+                  <input className="range-control" type="range" defaultValue="68" />
+                  <small>0% · 25% · 50% · 75% · 100%</small>
+                </label>
+                <label className="advanced-field">
+                  <span>Número de tarimas</span>
+                  <div className="number-stepper">
+                    <button aria-label="Reducir">−</button>
+                    <input type="number" defaultValue="24" aria-label="Número de tarimas" />
+                    <button aria-label="Aumentar">+</button>
+                  </div>
+                </label>
+                <label className="advanced-field">
+                  <span>Hora de recolección</span>
+                  <div className="time-picker">
+                    <input defaultValue="08" aria-label="Hora" />
+                    <b>:</b>
+                    <input defaultValue="30" aria-label="Minutos" />
+                    <button>AM</button>
+                  </div>
+                </label>
+                <fieldset className="otp-field">
+                  <legend>Código de verificación</legend>
+                  <div>
+                    {["4", "7", "2", "", "", ""].map((value, index) => (
+                      <input
+                        key={index}
+                        defaultValue={value}
+                        maxLength={1}
+                        aria-label={`Dígito ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+                  <small>El código vence en 04:32</small>
+                </fieldset>
+                <div className="validation-summary">
+                  <Icon name="error" />
+                  <div>
+                    <b>Revisa 2 campos antes de continuar</b>
+                    <a href="#components">RFC del cliente</a>
+                    <a href="#components">Peso de la carga</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>ÁTOMOS Y ESTADOS</span>
+                <code>LINK / AVATAR / LOADER / DIVIDER / STATUS</code>
+              </div>
+              <div className="component-demo atom-demo">
+                <div className="atom-group">
+                  <span className="demo-caption">ENLACES</span>
+                  <a href="#components">Enlace estándar</a>
+                  <a href="#components">
+                    Ver documentación <Icon name="arrow" size={14} />
+                  </a>
+                  <a className="disabled-link">Enlace deshabilitado</a>
+                </div>
+                <div className="atom-group">
+                  <span className="demo-caption">AVATARES</span>
+                  <div className="avatar-set">
+                    <i className="avatar-sm">AM</i>
+                    <i className="avatar-md">JR</i>
+                    <i className="avatar-lg">
+                      <Icon name="users" />
+                    </i>
+                    <i className="avatar-company">
+                      <Icon name="warehouse" />
+                    </i>
+                    <b>+8</b>
+                  </div>
+                </div>
+                <div className="atom-group">
+                  <span className="demo-caption">CARGA</span>
+                  <div className="loader-set">
+                    <i className="spinner" />
+                    <i className="spinner large" />
+                    <span>
+                      <i className="spinner small" /> Sincronizando
+                    </span>
+                  </div>
+                </div>
+                <div className="atom-group status-indicators">
+                  <span className="demo-caption">INDICADORES</span>
+                  <span>
+                    <i className="online" /> En línea
+                  </span>
+                  <span>
+                    <i className="away" /> Sin señal
+                  </span>
+                  <span>
+                    <i className="offline" /> Desconectado
+                  </span>
+                </div>
+                <div className="divider-demo">
+                  <span>DIVISOR HORIZONTAL</span>
+                  <i />
+                  <b>CONTENIDO</b>
+                  <i />
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>NAVEGACIÓN DE APP</span>
+                <code>HEADER / SIDEBAR / BOTTOM NAV / COMMAND</code>
+              </div>
+              <div className="component-demo app-navigation">
+                <div className="nav-shell">
+                  <header>
+                    <BrandMark compact />
+                    <span>Operaciones</span>
+                    <i />
+                    <Icon name="search" />
+                    <Icon name="bell" />
+                    <b>AM</b>
+                  </header>
+                  <aside>
+                    <i className="active">
+                      <Icon name="grid" />
+                    </i>
+                    <i>
+                      <Icon name="truck" />
+                    </i>
+                    <i>
+                      <Icon name="package" />
+                    </i>
+                    <i>
+                      <Icon name="users" />
+                    </i>
+                  </aside>
+                  <main>
+                    <span />
+                    <div />
+                    <div />
+                  </main>
+                </div>
+                <div className="bottom-nav-demo">
+                  <button className="active">
+                    <Icon name="grid" />
+                    Inicio
+                  </button>
+                  <button>
+                    <Icon name="truck" />
+                    Viajes
+                  </button>
+                  <button>
+                    <Icon name="package" />
+                    Carga
+                  </button>
+                  <button>
+                    <Icon name="users" />
+                    Perfil
+                  </button>
+                </div>
+                <div className="command-palette">
+                  <div>
+                    <Icon name="search" />
+                    <span>Buscar acciones o registros...</span>
+                    <code>ESC</code>
+                  </div>
+                  <small>ACCIONES RÁPIDAS</small>
+                  <button>
+                    <Icon name="plus" /> Crear embarque <code>⌘ N</code>
+                  </button>
+                  <button>
+                    <Icon name="search" /> Rastrear guía <code>⌘ K</code>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>CONTENEDORES AVANZADOS</span>
+                <code>DRAWER / POPOVER / LIST / CAROUSEL</code>
+              </div>
+              <div className="component-demo container-showcase">
+                <div className="drawer-preview">
+                  <header>
+                    <b>Filtros</b>
+                    <Icon name="close" />
+                  </header>
+                  <label>ESTADO</label>
+                  <span>En ruta, Demora</span>
+                  <label>PERIODO</label>
+                  <span>Últimos 30 días</span>
+                  <footer>
+                    <button>Limpiar</button>
+                    <button>Aplicar filtros</button>
+                  </footer>
+                </div>
+                <div className="popover-preview">
+                  <span>ASIGNAR A</span>
+                  <div>
+                    <i>JR</i>
+                    <b>José Ramírez</b>
+                    <Icon name="check" />
+                  </div>
+                  <div>
+                    <i>MC</i>
+                    <b>María Cruz</b>
+                  </div>
+                </div>
+                <div className="list-preview">
+                  {[
+                    ["ECO-014", "Disponible · Monterrey"],
+                    ["ECO-022", "En ruta · Saltillo"],
+                    ["ECO-031", "Mantenimiento · Querétaro"],
+                  ].map(([title, meta], index) => (
+                    <div key={title}>
+                      <i>
+                        <Icon name="truck" />
+                      </i>
+                      <span>
+                        <b>{title}</b>
+                        <small>{meta}</small>
+                      </span>
+                      <span className={`status-dot s${index}`} />
+                      <Icon name="chevron" />
+                    </div>
+                  ))}
+                </div>
+                <div className="carousel-preview">
+                  <button aria-label="Anterior">←</button>
+                  <div>
+                    <span>TIP OPERATIVO · 01/03</span>
+                    <b>Confirma la capacidad antes de asignar una unidad.</b>
+                  </div>
+                  <button aria-label="Siguiente">→</button>
+                </div>
+              </div>
+            </div>
+            <div className="component-block">
+              <div className="component-label">
+                <span>CAPAS</span>
+                <code>MODAL / DRAWER / TOOLTIP / MENU</code>
+              </div>
+              <div className="component-demo layer-demo">
+                <button className="button secondary" onClick={() => setModalOpen(true)}>
+                  Abrir confirmación
+                </button>
+                <div className="tooltip-sample">
+                  <button className="square-action" aria-label="Información">
+                    <Icon name="info" />
+                  </button>
+                  <span>Última sincronización: hoy, 14:32</span>
+                </div>
+                <div className="menu-sample">
+                  <button>
+                    Editar embarque <span>⌘ E</span>
+                  </button>
+                  <button>
+                    Duplicar <span>⌘ D</span>
+                  </button>
+                  <hr />
+                  <button className="destructive">Cancelar embarque</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="patterns" className="content-section dark-section">
+            <SectionTitle
+              eyebrow="04 · PATRONES DE PRODUCTO"
+              title="Flujos complejos, lectura simple"
+              description="Plantillas de composición para vistas recurrentes en ERP, CRM, TMS y WMS."
+            />
+            <div className="pattern-grid">
+              <div className="pattern-card wide">
+                <div className="pattern-title">
+                  <span>01</span>
+                  <div>
+                    <h3>Centro de control</h3>
+                    <p>KPIs, alertas y actividad operativa</p>
+                  </div>
+                  <Icon name="arrow" />
+                </div>
+                <div className="mini-dashboard">
+                  <div className="mini-nav">
+                    <BrandMark compact />
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <div className="mini-content">
+                    <div className="mini-top" />
+                    <div className="mini-kpis">
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                    <div className="mini-chart">
+                      <b />
+                      <b />
+                      <b />
+                      <b />
+                      <b />
+                      <b />
+                      <b />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="pattern-card">
+                <div className="pattern-title">
+                  <span>02</span>
+                  <div>
+                    <h3>Listado maestro</h3>
+                    <p>Filtros, tabla y acciones masivas</p>
+                  </div>
+                  <Icon name="arrow" />
+                </div>
+                <div className="mini-list">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </div>
+              <div className="pattern-card">
+                <div className="pattern-title">
+                  <span>03</span>
+                  <div>
+                    <h3>Detalle 360°</h3>
+                    <p>Contexto, historial y documentos</p>
+                  </div>
+                  <Icon name="arrow" />
+                </div>
+                <div className="mini-detail">
+                  <b />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+            </div>
+            <div className="workflow-catalog">
+              {[
+                ["04", "Acceso seguro", "Login · registro · recuperación", "LOGIN"],
+                ["05", "Alta guiada", "Formulario multistep con validación", "WIZARD"],
+                ["06", "Búsqueda avanzada", "Consulta, filtros guardados y exportación", "SEARCH"],
+                ["07", "Pago y facturación", "Checkout, método de pago y recibo", "CHECKOUT"],
+                ["08", "Perfil y ajustes", "Cuenta, preferencias, seguridad y equipo", "SETTINGS"],
+                ["09", "Centro de avisos", "Notificaciones leídas, acciones y archivo", "INBOX"],
+              ].map(([number, title, text, label]) => (
+                <article key={number}>
+                  <span>{number}</span>
+                  <code>{label}</code>
+                  <div className={`workflow-visual workflow-${label.toLowerCase()}`}>
+                    <i />
+                    <i />
+                    <i />
+                    <b />
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  <button>
+                    Ver patrón <Icon name="arrow" size={14} />
+                  </button>
+                </article>
+              ))}
+            </div>
+            <div className="state-patterns">
+              <div className="state-card loading-state">
+                <i className="spinner large" />
+                <b>Preparando tu centro de control</b>
+                <p>Estamos sincronizando la información operativa.</p>
+              </div>
+              <div className="state-card error-state">
+                <Icon name="error" size={28} />
+                <b>No pudimos cargar la información</b>
+                <p>Verifica tu conexión e intenta nuevamente.</p>
+                <button>Reintentar</button>
+              </div>
+              <div className="state-card success-state">
+                <Icon name="success" size={28} />
+                <b>Embarque creado</b>
+                <p>La guía LI-2026-000185 está lista.</p>
+                <button>Ver detalle</button>
+              </div>
+              <div className="state-card coachmark-state">
+                <span>PASO 2 DE 4</span>
+                <b>Filtra por estado operativo</b>
+                <p>Combina varios criterios para encontrar incidencias rápidamente.</p>
+                <div>
+                  <i />
+                  <i className="active" />
+                  <i />
+                  <i />
+                  <button>Siguiente</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="data" className="content-section">
+            <SectionTitle
+              eyebrow="05 · VISUALIZACIÓN DE DATOS"
+              title="El dato cuenta lo que está pasando"
+              description="La visualización prioriza comparación y tendencia. El amarillo se reserva para el dato que requiere atención."
+            />
+            <div className="dashboard-card">
+              <div className="dashboard-head">
+                <div>
+                  <span>ENTREGAS A TIEMPO</span>
+                  <h3>
+                    94.8<small>%</small>
+                  </h3>
+                  <p>
+                    <b>+2.4%</b> contra periodo anterior
+                  </p>
+                </div>
+                <div className="period">
+                  <button>7D</button>
+                  <button className="active">30D</button>
+                  <button>90D</button>
+                </div>
+              </div>
+              <div className="chart-area">
+                <div className="y-labels">
+                  <span>100%</span>
+                  <span>75%</span>
+                  <span>50%</span>
+                  <span>25%</span>
+                  <span>0%</span>
+                </div>
+                <svg
+                  viewBox="0 0 800 230"
+                  preserveAspectRatio="none"
+                  aria-label="Gráfica de entregas a tiempo"
+                >
+                  <g className="grid-lines">
+                    <line x1="0" y1="10" x2="800" y2="10" />
+                    <line x1="0" y1="65" x2="800" y2="65" />
+                    <line x1="0" y1="120" x2="800" y2="120" />
+                    <line x1="0" y1="175" x2="800" y2="175" />
+                    <line x1="0" y1="225" x2="800" y2="225" />
+                  </g>
+                  <polyline
+                    className="line-main"
+                    points="0,120 90,112 175,130 265,82 350,94 445,56 535,72 625,38 710,48 800,20"
+                  />
+                  <polyline
+                    className="line-base"
+                    points="0,148 90,135 175,140 265,127 350,134 445,110 535,115 625,98 710,92 800,82"
+                  />
+                  <circle cx="800" cy="20" r="6" className="point" />
+                </svg>
+                <div className="x-labels">
+                  <span>01 OCT</span>
+                  <span>08 OCT</span>
+                  <span>15 OCT</span>
+                  <span>22 OCT</span>
+                  <span>30 OCT</span>
+                </div>
+              </div>
+              <div className="chart-legend">
+                <span>
+                  <i className="current" /> PERIODO ACTUAL
+                </span>
+                <span>
+                  <i /> PERIODO ANTERIOR
+                </span>
+                <code>DATOS ACTUALIZADOS · 14:32</code>
+              </div>
+            </div>
+            <div className="viz-grid">
+              <article className="bar-chart-card">
+                <header>
+                  <div>
+                    <span>EMBARQUES POR REGIÓN</span>
+                    <b>1,284</b>
+                  </div>
+                  <code>OCT 2026</code>
+                </header>
+                <div className="bars">
+                  {[
+                    ["NTE", 84],
+                    ["BJO", 62],
+                    ["CEN", 74],
+                    ["OCC", 48],
+                    ["SUR", 34],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <i style={{ height: `${value}%` }} />
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </article>
+              <article className="donut-card">
+                <header>
+                  <span>ESTADO DE ENTREGAS</span>
+                  <code>HOY</code>
+                </header>
+                <div className="donut-wrap">
+                  <div className="donut">
+                    <span>
+                      <b>248</b>TOTAL
+                    </span>
+                  </div>
+                  <div className="donut-legend">
+                    <span>
+                      <i className="c1" /> Entregadas <b>62%</b>
+                    </span>
+                    <span>
+                      <i className="c2" /> En ruta <b>24%</b>
+                    </span>
+                    <span>
+                      <i className="c3" /> Demora <b>9%</b>
+                    </span>
+                    <span>
+                      <i className="c4" /> Incidencia <b>5%</b>
+                    </span>
+                  </div>
+                </div>
+              </article>
+              <article className="calendar-card">
+                <header>
+                  <button>←</button>
+                  <b>NOVIEMBRE 2026</b>
+                  <button>→</button>
+                </header>
+                <div className="calendar-week">
+                  {["L", "M", "M", "J", "V", "S", "D"].map((day, index) => (
+                    <span key={`${day}-${index}`}>{day}</span>
+                  ))}
+                </div>
+                <div className="calendar-days">
+                  {Array.from({ length: 35 }, (_, index) => {
+                    const day = index - 5;
+                    return (
+                      <i
+                        key={index}
+                        className={`${day === 5 ? "today" : ""} ${[7, 12, 18, 24].includes(day) ? "event" : ""}`}
+                      >
+                        {day > 0 && day <= 30 ? day : ""}
+                      </i>
+                    );
+                  })}
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section id="content" className="content-section content-guide">
+            <SectionTitle
+              eyebrow="06 · CONTENIDO Y VOZ"
+              title="Hechos, no adjetivos"
+              description="La voz de Logística Integral es confiable, precisa, directa y cercana sin ser informal. Cada mensaje ayuda a comprender o actuar."
+            />
+            <div className="voice-principles">
+              <article>
+                <span>01</span>
+                <b>Concreto</b>
+                <p>Decimos qué pasó, dónde y cuándo. Evitamos promesas vagas.</p>
+              </article>
+              <article>
+                <span>02</span>
+                <b>Accionable</b>
+                <p>Cada error explica cómo resolverlo y cuál es el siguiente paso.</p>
+              </article>
+              <article>
+                <span>03</span>
+                <b>Humano</b>
+                <p>Usamos “tú” en producto y “usted” en documentos contractuales.</p>
+              </article>
+              <article>
+                <span>04</span>
+                <b>Consistente</b>
+                <p>Un concepto mantiene el mismo nombre en todos los módulos.</p>
+              </article>
+            </div>
+            <div className="microcopy-table">
+              <div className="microcopy-head">
+                <span>CONTEXTO</span>
+                <span>ASÍ SÍ</span>
+                <span>EVITAR</span>
+              </div>
+              {[
+                ["BOTÓN", "Crear embarque", "Aceptar"],
+                ["ERROR", "Ingresa un RFC de 12 o 13 caracteres.", "Dato inválido."],
+                ["VACÍO", "Aún no hay embarques programados.", "No hay datos."],
+                ["ÉXITO", "La unidad ECO-014 quedó asignada.", "Operación exitosa."],
+                ["CONFIRMACIÓN", "¿Cancelar este embarque?", "¿Está seguro?"],
+              ].map(([context, yes, no]) => (
+                <div className="microcopy-row" key={context}>
+                  <code>{context}</code>
+                  <span>
+                    <Icon name="check" size={14} /> {yes}
+                  </span>
+                  <span>
+                    <Icon name="close" size={14} /> {no}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="format-grid">
+              <article>
+                <span>FECHA Y HORA</span>
+                <b>05 nov 2026 · 14:30</b>
+                <p>Relativa solo hasta 24 h: “Hace 12 min”. Zona horaria cuando sea relevante.</p>
+              </article>
+              <article>
+                <span>MONEDA Y NÚMEROS</span>
+                <b>$ 24,580.00 MXN</b>
+                <p>Separador de miles con coma, decimales con punto y código ISO.</p>
+              </article>
+              <article>
+                <span>DIRECCIONES</span>
+                <b>Av. Industria 145, Col. Centro</b>
+                <p>Ciudad, estado, C.P. y país en líneas separadas para escaneo rápido.</p>
+              </article>
+              <article>
+                <span>IMÁGENES</span>
+                <b>Operación real, luz natural</b>
+                <p>Andenes, unidades limpias y personal uniformado. Sin clichés ni filtros.</p>
+              </article>
+            </div>
+          </section>
+
+          <section id="accessibility" className="content-section accessibility">
+            <SectionTitle
+              eyebrow="07 · ACCESIBILIDAD"
+              title="Diseñado para todas las personas"
+              description="El sistema cumple WCAG 2.2 nivel AA en contraste, navegación por teclado, estados de foco y semántica."
+            />
+            <div className="a11y-grid">
+              <div>
+                <b>12.6:1</b>
+                <span>BLANCO / AZUL PROFUNDO</span>
+                <p>Texto de alta prioridad y navegación.</p>
+              </div>
+              <div>
+                <b>7.3:1</b>
+                <span>AZUL / AMARILLO</span>
+                <p>Acciones y señalización operativa.</p>
+              </div>
+              <div>
+                <b>44 px</b>
+                <span>ÁREA MÍNIMA</span>
+                <p>Objetivos táctiles y controles críticos.</p>
+              </div>
+              <div>
+                <b>100%</b>
+                <span>NAVEGABLE</span>
+                <p>Teclado, lector de pantalla y zoom.</p>
+              </div>
+            </div>
+            <div className="do-dont">
+              <div className="do">
+                <span>
+                  <Icon name="check" /> HACER
+                </span>
+                <p>Combinar color, texto e iconografía para comunicar estados.</p>
+              </div>
+              <div className="dont">
+                <span>
+                  <Icon name="close" /> EVITAR
+                </span>
+                <p>Usar amarillo sobre blanco para texto o como único indicador.</p>
+              </div>
+            </div>
+            <div className="a11y-checklist">
+              {[
+                ["CONTRASTE", "4.5:1 texto normal · 3:1 texto grande y componentes"],
+                ["FOCUS", "Anillo visible de 3 px, nunca depende solo del color"],
+                ["TECLADO", "Orden lógico, Escape cierra capas, Enter activa acciones"],
+                ["LECTORES", "HTML semántico, labels persistentes y anuncios aria-live"],
+                ["TACTO", "Objetivos mínimos de 44 × 44 px y separación suficiente"],
+                ["MOVIMIENTO", "prefers-reduced-motion elimina animaciones no esenciales"],
+              ].map(([title, text]) => (
+                <div key={title}>
+                  <Icon name="check" />
+                  <span>
+                    <b>{title}</b>
+                    <p>{text}</p>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </main>
+
+        <footer>
+          <BrandMark />
+          <div>
+            <b>LI DESIGN SYSTEM</b>
+            <span>Una base común para productos que mueven la operación.</span>
+          </div>
+          <code>V 1.0 · NOV 2026</code>
+        </footer>
+      </div>
+
+      {toast && (
+        <div className="toast">
+          <span>
+            <Icon name="success" />
+          </span>
+          <div>
+            <b>Embarque actualizado</b>
+            <p>Los cambios se guardaron correctamente.</p>
+          </div>
+          <button onClick={() => setToast(false)}>
+            <Icon name="close" />
+          </button>
+        </div>
+      )}
+      {modalOpen && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={() => setModalOpen(false)}>
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-icon">
+              <Icon name="warning" size={22} />
+            </div>
+            <div className="modal-copy">
+              <h3 id="modal-title">Confirmar asignación de unidad</h3>
+              <p>
+                La unidad ECO-014 será asignada al embarque LI-2026-000184. Esta acción notificará
+                al operador.
+              </p>
+            </div>
+            <button className="modal-close" onClick={() => setModalOpen(false)} aria-label="Cerrar">
+              <Icon name="close" />
+            </button>
+            <div className="modal-actions">
+              <button className="button text" onClick={() => setModalOpen(false)}>
+                Cancelar
+              </button>
+              <button
+                className="button primary"
+                onClick={() => {
+                  setModalOpen(false);
+                  setToast(true);
+                  window.setTimeout(() => setToast(false), 3000);
+                }}
+              >
+                Confirmar asignación
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {menuOpen && (
+        <button className="scrim" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" />
+      )}
+    </div>
+  );
+}
+
+export default App;

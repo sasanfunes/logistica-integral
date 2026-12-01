@@ -20,13 +20,17 @@ export const moneySchema = z.object({
 
 export type Money = z.infer<typeof moneySchema>;
 
-/** Display only (never for arithmetic): "L 1,234.50" for HNL in es-HN. */
+/**
+ * Display only (never for arithmetic). Design system format: symbol, thousands with comma,
+ * decimals with point and the ISO code — "L 24,580.00 HNL".
+ */
 export function formatMoney(money: Money, locale = 'es-HN'): string {
   const { amount, currency } = moneySchema.parse(money);
-  return new Intl.NumberFormat(locale, {
+  const formatted = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(amount));
+  return `${formatted}\u00a0${currency}`; // non-breaking: never split amount and code
 }
