@@ -343,7 +343,7 @@ create function private.setting_value_error(
 )
 returns text
 language plpgsql
-immutable
+stable
 set search_path = ''
 as $$
 declare

@@ -1,0 +1,171 @@
+# CLAUDE.md — Logística Integral
+
+Guía para trabajar en este repositorio con Claude Code. **Fuente de verdad del negocio:
+[`docs/SPEC-etapa-1.md`](docs/SPEC-etapa-1.md).** Si algo del spec es ambiguo o contradictorio,
+se pregunta a Sasan antes de decidir; no se inventan reglas de negocio.
+
+## Forma de trabajo
+
+- Se trabaja por hitos (SPEC §13). Al iniciar un hito: plan corto (archivos, tablas,
+  decisiones) y esperar visto bueno. Al cerrarlo: demostrar los criterios de aceptación.
+- Commits pequeños y descriptivos al cerrar cada parte de un hito (rama de trabajo
+  `claude/...`). Mensajes en inglés, estilo `feat(scope): ...`.
+- Si una librería o API externa cambió respecto al spec: avisar y proponer alternativa
+  antes de cambiar el diseño.
+- Registrar aquí toda decisión nueva (sección «Decisiones»).
+
+## Estructura
+
+```
+apps/web            Next.js 16 (App Router) + Tailwind 4 + shadcn/ui · PWA · Vercel
+apps/driver         Expo SDK 58 (Android) · app del chofer
+services/planner    Servicio de planeación (Node 22 + Hono) · Cloud Run
+packages/shared     Zod (mensajes en español), tiempo/zonas, unidades, dinero, errores API
+packages/db-types   Tipos generados del esquema de Supabase (no editar a mano)
+packages/config     tsconfig estricto y presets de ESLint
+supabase/           config.jsonc · migrations/ · seed.sql (solo dev) · tests/database (pgTAP)
+scripts/            Utilidades del repo (p. ej. check-client-secrets)
+```
+
+## Comandos
+
+```bash
+pnpm install                 # dependencias (pnpm 10.28, Node ≥ 22.12)
+pnpm lint | typecheck | test # todo el monorepo vía Turborepo (pruebas unitarias, sin infraestructura)
+pnpm test:e2e                # Playwright (compila y levanta la web)
+pnpm format                  # Prettier
+pnpm check:client-secrets    # falla si una app cliente menciona llaves privilegiadas
+
+pnpm db:start                # Supabase local (Docker); aplica migraciones + seed
+pnpm db:reset                # recrea la base: migraciones + seed.sql
+pnpm db:test                 # pruebas pgTAP (RLS, reglas)
+pnpm db:types                # regenera packages/db-types/src/database.ts
+pnpm exec supabase migration new <nombre>       # nueva migración (nunca inventar el nombre)
+pnpm exec supabase db lint --schema public,private --level warning --fail-on warning
+pnpm exec supabase db advisors --level warn --fail-on warn
+
+pnpm --filter @li/web dev        # web en :3000
+pnpm --filter @li/planner dev    # planner en :8080
+pnpm --filter @li/driver start   # Expo
+docker build -f services/planner/Dockerfile -t li-planner .   # imagen Cloud Run (contexto = raíz)
+```
+
+CI (`.github/workflows/ci.yml`): formato, llaves en clientes, lint, tipos, pruebas, build del
+planner; base de datos (migraciones + seed, pgTAP, `db lint`, advisors, tipos al día);
+Playwright; gitleaks.
+
+## Convenciones
+
+**Idioma y unidades**
+
+- Código, tablas, columnas y comentarios en inglés. Interfaz y mensajes de error para
+  usuarios en español (Honduras, `es-HN`). Errores de la BD que puedan llegar a un usuario
+  también en español.
+- Unidades canónicas: kg, m³, m, s. Dinero `numeric(14,2)` + `currency` (en TS: string
+  decimal, nunca `number` para aritmética). Zona horaria: la del país (`countries.time_zone`,
+  America/Tegucigalpa); nunca escrita en el código. Fechas `timestamptz`.
+
+**Parámetros de negocio [CONFIGURABLE]**
+
+- Nada de constantes de negocio en el código. Cada parámetro es una fila en
+  `setting_definitions` (clave, tipo, unidad, etiqueta en español, ámbitos permitidos,
+  límites) y su valor por defecto global una fila en `settings`, ambas creadas por migración.
+- Precedencia: **empresa > región > país > global** (`public.resolve_setting(key, region, org)`).
+  Solo los parámetros que lo permiten (`allowed_scopes`) aceptan valor por empresa.
+- La BD valida tipo, rango y ámbito (trigger); la web valida también con Zod.
+
+**Base de datos (Supabase/Postgres)**
+
+- Toda tabla: `id uuid default gen_random_uuid()`, `created_at`, `updated_at` (trigger
+  `private.set_updated_at`, que además fija `created_at/created_by`), `created_by uuid default
+auth.uid()` (sin FK a `auth.users`), `archived_at` en catálogos (borrado lógico).
+  Excepción: `audit_log` (solo inserción, sin `updated_at`).
+- **RLS activado en la migración que crea la tabla**, más pruebas pgTAP que intenten
+  violarlo. Los privilegios por defecto de `public` están revocados para `anon` y
+  `authenticated`: todo acceso requiere `GRANT` explícito + política. `anon` no tiene acceso
+  directo a ninguna tabla (lo público pasa por Edge Functions o rutas de servidor).
+- Políticas con `(select auth.uid())`, `TO authenticated` + predicado de pertenencia,
+  `USING` y `WITH CHECK` en UPDATE. Datos de autorización en `app_metadata`, nunca en
+  `user_metadata`.
+- Funciones con `set search_path = ''` y nombres calificados. `SECURITY DEFINER` solo en el
+  esquema `private` (no expuesto) y con `EXECUTE` revocado. Vistas con `security_invoker`.
+- Auditoría: trigger `private.audit_row_change()` en tablas de planes, precios, costos,
+  parámetros, permisos y catálogos.
+- Índice en cada FK. PostGIS en el esquema `extensions` (`extensions.geography(...)`).
+- `seed.sql` es **solo para desarrollo** y contiene datos sintéticos marcados «dato de
+  prueba». Los valores por defecto reales (SPEC §7) van en migraciones.
+- `00_security_baseline.test.sql` protege a futuro: RLS en todo, sin grants a anon, sin
+  SECURITY DEFINER en `public`, `search_path` fijado, vistas invoker. Si una migración lo
+  rompe, la migración está mal.
+
+**TypeScript y fronteras**
+
+- TS estricto (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`, etc.). Paquetes internos
+  `@li/*` se publican como fuente TS (`exports` → `src/index.ts`).
+- Validación con Zod en cada frontera (API, env, formularios, respuestas de proveedores).
+  Importar siempre `z` desde `@li/shared` (configurado en español).
+- Errores de API: `{ "error": { "code", "message", "details" } }` (`apiError()`), `code` en
+  snake_case inglés, `message` en español, sin filtrar detalles internos.
+- Ningún tipo de Google o HERE sale del adaptador de motor (`SolverAdapter`).
+
+**Seguridad**
+
+- La llave secreta de Supabase (`sb_secret_…`, antes `service_role`) solo en Edge Functions
+  y servicios de servidor; **nunca** en `apps/web` ni `apps/driver` (lo verifica CI). Clientes
+  usan la llave _publishable_ + sesión de usuario + RLS.
+- Secretos solo en variables de entorno / gestores de secretos. `.env*` está ignorado.
+- Sentry: `dataCollection` restrictivo compartido (`SENTRY_DATA_COLLECTION` en
+  `@li/shared`); sin DSN queda apagado. Nunca enviar datos personales de receptores/choferes.
+
+**Pruebas**
+
+- Vitest (TS), Jest (`jest-expo`) en la app del chofer, Playwright (web, escritorio y
+  teléfono), pgTAP (BD). Cada hito llega con pruebas; las de seguridad intentan violar reglas.
+
+## Decisiones
+
+| #     | Fecha      | Decisión                                                                                                                                                                                   | Origen                                         |
+| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| D-001 | 2026-12-01 | Jerarquía de parámetros: empresa > región > país > global; valor por empresa solo en parámetros que lo permiten                                                                            | Confirmado por Sasan                           |
+| D-002 | 2026-12-01 | `organizations.type` agrega `operator` (Logística Integral, emisor de prefacturas) además de `group_company` y `external_client`                                                           | Confirmado por Sasan                           |
+| D-003 | 2026-12-01 | Sin cuenta de Sentry: SDK instalado y apagado sin DSN                                                                                                                                      | Confirmado por Sasan                           |
+| D-004 | 2026-12-01 | Utilización máxima 95 % peso / 90 % volumen es **límite duro**                                                                                                                             | Confirmado (aclara SPEC §6.4 vs §7)            |
+| D-005 | 2026-12-01 | «Máximo de paradas por viaje» cuenta solo **entregas**                                                                                                                                     | Confirmado                                     |
+| D-006 | 2026-12-01 | Fecha prometida = **fecha límite** (se puede entregar antes)                                                                                                                               | Confirmado                                     |
+| D-007 | 2026-12-01 | Un viaje puede cargar en varios orígenes y consolidar carga de distintas empresas del grupo                                                                                                | Confirmado                                     |
+| D-008 | 2026-12-01 | Comida flexible: 60 min dentro de una ventana; mientras no se defina, ventana = jornada completa (`shift.lunch_window_*`)                                                                  | Confirmado (ventana real pendiente)            |
+| D-009 | 2026-12-01 | Cada camión inicia y termina la jornada en su sitio base                                                                                                                                   | Confirmado                                     |
+| D-010 | 2026-12-01 | H0b prueba en Google dos modelados (vehículos virtuales y recolección-entrega con recarga) y HERE Tour Planning con recargas                                                               | Confirmado                                     |
+| D-011 | 2026-12-01 | OR-Tools queda en el tipo `SolverAdapter['name']` y en `solver.engine`, sin implementarse en Etapa 1                                                                                       | Confirmado                                     |
+| D-012 | 2026-12-01 | Flota y costos con valores sintéticos hasta tener datos reales                                                                                                                             | Confirmado                                     |
+| D-013 | 2026-12-01 | TypeScript 6.0.3 (TS 7 nativo aún no lo soporta typescript-eslint); revisar al salir soporte                                                                                               | Técnica                                        |
+| D-014 | 2026-12-01 | Supabase CLI 3.4 (usa `config.jsonc`). Solo `public` expuesto (sin GraphQL), registro de usuarios desactivado, contraseña mínima 10                                                        | Técnica                                        |
+| D-015 | 2026-12-01 | Privilegios por defecto revocados a `anon`/`authenticated`; grants siempre explícitos                                                                                                      | Técnica/seguridad                              |
+| D-016 | 2026-12-01 | Valores de SPEC §7 = valores por defecto de producción (migración); `seed.sql` solo datos sintéticos de desarrollo                                                                         | Técnica                                        |
+| D-017 | 2026-12-01 | `pricing.min_margin_pct` vive en `settings` por ahora; se revisa su relación con `pricing_rules` en H10                                                                                    | Técnica (revisar en H10)                       |
+| D-018 | 2026-12-01 | Sentry v11 reemplazó `sendDefaultPii` por `dataCollection`: se usa una política restrictiva compartida. La app Expo usa `@sentry/react-native` 8.28 (core v10) con `sendDefaultPii: false` | Cambio externo                                 |
+| D-019 | 2026-12-01 | Planner: esbuild empaqueta `@li/*`; dependencias npm externas instaladas con `pnpm deploy` (mantiene la instrumentación de Sentry). Imagen `node:22-slim`, usuario no root                 | Técnica                                        |
+| D-020 | 2026-12-01 | Web sin Google Fonts (fuentes del sistema); la web nunca usa la llave secreta: operaciones privilegiadas vía Edge Functions/planner                                                        | Técnica                                        |
+| D-021 | 2026-12-01 | pnpm 10.28 fijado (`packageManager`); pnpm 12 existe, actualizar en una tarea aparte                                                                                                       | Técnica                                        |
+| D-022 | 2026-12-01 | App del chofer: Expo SDK 58, Jest (`jest-expo`), carpetas nativas generadas (CNG, no se versionan). Paquete Android provisional `hn.logisticaintegral.driver`                              | Técnica (confirmar antes del primer build EAS) |
+
+## Pendientes y preguntas abiertas
+
+- Cuentas de Google Cloud (Route Optimization API + cuenta de servicio; no acepta API key) y
+  HERE (Routing v8, Matrix v8, Tour Planning v3): necesarias para H0b.
+- Valor de la «penalización alta» por horas extra (SPEC §7) → H5.
+- Definición exacta de «ruta directa» para el desvío máximo → H5.
+- Estado de una solicitud dividida parcialmente planeada → H3/H5.
+- Utilización mínima de consolidado (50 %): ¿alerta o restricción? → H5.
+- Retención de datos personales (SPEC §11.12): sin valor definido.
+- Ventana real de comida (D-008), datos reales de flota y costos (D-012).
+
+## Notas del contenedor cloud de Claude Code
+
+- Docker funciona (`dockerd`), pero el proxy bloquea el registro de imágenes AWS ECR que usa
+  la CLI de Supabase por defecto: exportar `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
+  Si Docker Hub limita (429), `mirror.gcr.io/library/<imagen>` funciona.
+- Dentro de `docker build` el proxy usa un CA propio: para probar localmente se usa una copia
+  temporal del Dockerfile que instala `/root/.ccr/ca-bundle.crt`. El Dockerfile del repo no
+  lleva nada específico del sandbox.
+- Playwright: usar `@playwright/test` 1.63.0 (coincide con el Chromium preinstalado).
