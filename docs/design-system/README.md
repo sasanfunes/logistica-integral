@@ -34,8 +34,14 @@ implementado está en la ruta **`/diseno`** de la web.
   20 px). **Cortes:** 480 · 768 · 1024 · 1280 · 1440.
 - **Densidad en escritorio (≥ 1024 px):** márgenes laterales del contenido de 64 px (las barras superior e
   inferior, 24 px a todo lo ancho), contenido hasta 1,600 px (`max-w-app`), barra superior de 64 px, controles de 36 px, filas de tabla de ~44 px (celdas
-  12 × 8 px), tarjetas con relleno de 16 px y título de página de 28 px. Teléfono y tableta
+  16 × 10 px; ~60 px con celda de dos líneas), tarjetas con relleno de 16 px y título de página de 28 px. Teléfono y tableta
   mantienen los objetivos táctiles de 44 px.
+- **Tablas de registros:** encabezado blanco con etiquetas mono en mayúsculas; la primera
+  columna es el nombre en negrita con sus datos de apoyo debajo en mono gris (`CellStack`,
+  p. ej. «ODS-CHO · Fábrica»); números y montos alineados a la derecha (`align: 'right'`).
+  Al final de la fila, íconos: engranaje para editar (ojo si es solo lectura) y basurero para
+  eliminar, que siempre pide confirmación; en archivados, el basurero cambia a «Restaurar».
+  Cada ícono lleva nombre accesible con el registro («Editar ODS-CHO · …») y `title`.
 - **Movimiento:** 120 ms rápido · 200 ms estándar · 320 ms entrada; `prefers-reduced-motion`
   los elimina.
 - **Estados:** hover 8 % · pressed 16 % · deshabilitado 40 % · foco visible de 3 px.
@@ -45,31 +51,31 @@ implementado está en la ruta **`/diseno`** de la web.
 
 ## Componentes implementados (`apps/web/src/components`)
 
-| Componente        | Archivo                          | Notas                                                                                                                             |
-| ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Marca             | `brand/brand-mark.tsx`           | «L» + triángulo amarillo; tono claro u oscuro; versión compacta                                                                   |
-| Ícono             | `icon.tsx`                       | Trazo del sistema sobre lucide-react                                                                                              |
-| Botón             | `ui/button.tsx`                  | `primary` (amarillo), `secondary` (azul), `outline`, `text`, `destructive`, `on-dark`; 44 px (36 en escritorio)                   |
-| Tarjeta           | `ui/card.tsx`                    | Bloque recto; `accent` = borde superior azul de 3 px                                                                              |
-| KPI               | `ui/kpi-card.tsx`                | Etiqueta mono, cifra en Archivo Black                                                                                             |
-| Estado            | `ui/status-badge.tsx`            | Borde izquierdo de color + texto en mayúsculas                                                                                    |
-| Alerta            | `ui/alert.tsx`                   | Información, advertencia, éxito, error; ícono + texto                                                                             |
-| Campo             | `ui/field.tsx`, `ui/input.tsx`   | Etiqueta visible, ayuda o error conectados para lectores de pantalla                                                              |
-| Estado vacío      | `ui/empty-state.tsx`             | Qué falta y la siguiente acción                                                                                                   |
-| Línea de tiempo   | `ui/timeline.tsx`                | Completado / en curso / pendiente                                                                                                 |
-| Título de sección | `ui/section-title.tsx`           | Etiqueta superior + título display                                                                                                |
-| Encabezado        | `ui/page-header.tsx`             | Etiqueta, título (h1), descripción y acciones de cada página de la app                                                            |
-| Selector          | `ui/select.tsx`                  | `<select>` nativo (teléfono y lector de pantalla), con grupos opcionales                                                          |
-| Casilla           | `ui/checkbox.tsx`                | Etiqueta dentro del objetivo táctil de 44 px; ayuda opcional                                                                      |
-| Campo con unidad  | `ui/input.tsx` (`InputWithUnit`) | Sufijo kg, m, m³, %, min                                                                                                          |
-| Tabla             | `ui/table.tsx`                   | Encabezado mono sobre superficie; se desplaza dentro de su caja en teléfono                                                       |
-| Paginación        | `ui/pagination.tsx`              | «Mostrando 21–40 de 54» + anterior/siguiente                                                                                      |
-| Etiqueta          | `ui/chip.tsx`                    | Roles, categorías y filtros (no es un estado)                                                                                     |
-| Confirmación      | `ui/confirm-dialog.tsx`          | `<dialog>` nativo: foco atrapado, Escape cierra; para archivar, quitar o bloquear                                                 |
-| Estructura de app | `app-shell/app-shell.tsx`        | Inicio: marca, saludo y fecha, usuario, salir. Dentro de un módulo: «volver» (un nivel arriba) + nombre del módulo. Pie de página |
-| Módulos           | `app-shell/module-grid.tsx`      | Inicio: módulos por área en tarjetas unidas por líneas (4/2/1 columnas), filtrados por rol                                        |
-| Panel de módulo   | `app-shell/admin-panel-grid.tsx` | Pantallas de un módulo en tarjetas separadas (4/2/1 columnas), filtradas por rol                                                  |
-| Pestañas          | `ui/segmented-tabs.tsx`          | Vistas de una página; la activa en amarillo (acción)                                                                              |
+| Componente        | Archivo                          | Notas                                                                                                                              |
+| ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Marca             | `brand/brand-mark.tsx`           | «L» + triángulo amarillo; tono claro u oscuro; versión compacta                                                                    |
+| Ícono             | `icon.tsx`                       | Trazo del sistema sobre lucide-react                                                                                               |
+| Botón             | `ui/button.tsx`                  | `primary` (amarillo), `secondary` (azul), `outline`, `text`, `destructive`, `on-dark`; 44 px (36 en escritorio)                    |
+| Tarjeta           | `ui/card.tsx`                    | Bloque recto; `accent` = borde superior azul de 3 px                                                                               |
+| KPI               | `ui/kpi-card.tsx`                | Etiqueta mono, cifra en Archivo Black                                                                                              |
+| Estado            | `ui/status-badge.tsx`            | Borde izquierdo de color + texto en mayúsculas                                                                                     |
+| Alerta            | `ui/alert.tsx`                   | Información, advertencia, éxito, error; ícono + texto                                                                              |
+| Campo             | `ui/field.tsx`, `ui/input.tsx`   | Etiqueta visible, ayuda o error conectados para lectores de pantalla                                                               |
+| Estado vacío      | `ui/empty-state.tsx`             | Qué falta y la siguiente acción                                                                                                    |
+| Línea de tiempo   | `ui/timeline.tsx`                | Completado / en curso / pendiente                                                                                                  |
+| Título de sección | `ui/section-title.tsx`           | Etiqueta superior + título display                                                                                                 |
+| Encabezado        | `ui/page-header.tsx`             | Etiqueta, título (h1), descripción y acciones de cada página de la app                                                             |
+| Selector          | `ui/select.tsx`                  | `<select>` nativo (teléfono y lector de pantalla), con grupos opcionales (`group` en cada opción, p. ej. municipio › departamento) |
+| Casilla           | `ui/checkbox.tsx`                | Etiqueta dentro del objetivo táctil de 44 px; ayuda opcional                                                                       |
+| Campo con unidad  | `ui/input.tsx` (`InputWithUnit`) | Sufijo kg, m, m³, %, min                                                                                                           |
+| Tabla             | `ui/table.tsx`                   | Encabezado mono sobre blanco, `CellStack` (dos líneas), íconos de fila; se desplaza dentro de su caja en teléfono                  |
+| Paginación        | `ui/pagination.tsx`              | «Mostrando 21–40 de 54» + anterior/siguiente                                                                                       |
+| Etiqueta          | `ui/chip.tsx`                    | Roles, categorías y filtros (no es un estado)                                                                                      |
+| Confirmación      | `ui/confirm-dialog.tsx`          | `<dialog>` nativo: foco atrapado, Escape cierra; para archivar, quitar o bloquear                                                  |
+| Estructura de app | `app-shell/app-shell.tsx`        | Inicio: marca, saludo y fecha, usuario, salir. Dentro de un módulo: «volver» (un nivel arriba) + nombre del módulo. Pie de página  |
+| Módulos           | `app-shell/module-grid.tsx`      | Inicio: módulos por área en tarjetas unidas por líneas (4/2/1 columnas), filtrados por rol                                         |
+| Panel de módulo   | `app-shell/admin-panel-grid.tsx` | Pantallas de un módulo en tarjetas separadas (4/2/1 columnas), filtradas por rol                                                   |
+| Pestañas          | `ui/segmented-tabs.tsx`          | Vistas de una página; la activa en amarillo (acción)                                                                               |
 
 Pendientes de implementar cuando se necesiten: pestañas, interruptor, notificación emergente
 (toast; hoy los avisos de resultado son alertas en la página), cajón de filtros y paleta de

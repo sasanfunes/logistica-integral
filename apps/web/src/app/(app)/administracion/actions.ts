@@ -128,7 +128,9 @@ export async function removeRecord(formData: FormData): Promise<void> {
   if (error) {
     const code =
       error.code === '23503' ? 'en-uso' : error.code === 'PGRST116' ? 'sin-permiso' : 'error';
-    const target = def.parent ? back : `${resourcePath(def)}/${id}`;
+    // From a list row the notice shows on the list; from the record page, on the record.
+    const fromList = formText(formData, '__return') === 'list';
+    const target = def.parent || fromList ? back : `${resourcePath(def)}/${id}`;
     redirect(`${target}?aviso=${code}`);
   }
   const notice =

@@ -10,7 +10,7 @@ import { Chip } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PageHeader } from '@/components/ui/page-header';
 import type { SelectGroup } from '@/components/ui/select';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { rowRemoveTrigger, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { countryTimeZone } from '@/lib/catalog/data';
@@ -193,7 +193,7 @@ export default async function SettingPage({
                 <TH>Valor</TH>
                 <TH>Notas</TH>
                 {isAdmin && (
-                  <TH>
+                  <TH className="w-px">
                     <span className="sr-only">Acciones</span>
                   </TH>
                 )}
@@ -209,9 +209,10 @@ export default async function SettingPage({
                   <TD>{formatSettingValue(def, s.value)}</TD>
                   <TD>{s.notes ?? '—'}</TD>
                   {isAdmin && (
-                    <TD className="text-right">
+                    <TD className="py-1 text-right whitespace-nowrap lg:py-1">
                       <ConfirmDialog
                         triggerLabel="Quitar"
+                        trigger={rowRemoveTrigger('Quitar', `excepción de ${targetOf(s)}`)}
                         title="¿Quitar esta excepción?"
                         description={`${targetOf(s)} volverá a usar el valor heredado.`}
                         confirmLabel="Quitar"

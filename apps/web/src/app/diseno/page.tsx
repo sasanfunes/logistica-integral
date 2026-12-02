@@ -1,5 +1,15 @@
-import { ArrowRight, Package, Plus, Search, Truck, Warehouse } from 'lucide-react';
+import {
+  ArrowRight,
+  Package,
+  Plus,
+  Search,
+  Settings,
+  Trash2,
+  Truck,
+  Warehouse,
+} from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import type * as React from 'react';
 import { BrandMark } from '@/components/brand/brand-mark';
 import { Icon } from '@/components/icon';
@@ -22,7 +32,17 @@ import { ModuleGrid } from '@/components/app-shell/module-grid';
 import { AdminPanelGrid } from '@/components/app-shell/admin-panel-grid';
 import { ADMIN_GROUPS, HOME_GROUPS } from '@/lib/navigation';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import {
+  CellStack,
+  rowIconClass,
+  rowIconDangerClass,
+  Table,
+  TBody,
+  TD,
+  TH,
+  THead,
+  TR,
+} from '@/components/ui/table';
 import { Timeline } from '@/components/ui/timeline';
 
 export const metadata: Metadata = { title: 'Sistema de diseño' };
@@ -257,30 +277,65 @@ export default function DesignSystemPage(): React.JSX.Element {
             fields={{}}
           />
         </div>
-        <div>
+        <div className="min-w-0">
           <Table caption="Ejemplo de tabla">
             <THead>
               <tr>
-                <TH>Placa</TH>
-                <TH>Tipo</TH>
+                <TH>Camión</TH>
+                <TH>Región</TH>
+                <TH className="text-right">Carga útil</TH>
                 <TH>Estado</TH>
+                <TH className="w-px">
+                  <span className="sr-only">Acciones</span>
+                </TH>
               </tr>
             </THead>
             <TBody>
-              <TR>
-                <TD className="font-mono text-[12px]">PRUEBA-02A</TD>
-                <TD>Plataforma 2.5 t</TD>
-                <TD>
-                  <StatusBadge tone="success">Disponible</StatusBadge>
-                </TD>
-              </TR>
-              <TR>
-                <TD className="font-mono text-[12px]">PRUEBA-05B</TD>
-                <TD>Furgón 5 t</TD>
-                <TD>
-                  <StatusBadge tone="warning">En mantenimiento</StatusBadge>
-                </TD>
-              </TR>
+              {[
+                ['PRUEBA-02A', 'Plataforma · 2 ejes', '2.5 t', 'success', 'Disponible'],
+                ['PRUEBA-05B', 'Furgón · 2 ejes', '5 t', 'warning', 'En mantenimiento'],
+              ].map(([plate, detail, payload, tone, status]) => (
+                <TR key={plate}>
+                  <TD>
+                    <CellStack primary={plate} secondary={detail} />
+                  </TD>
+                  <TD>Cortés – El Progreso</TD>
+                  <TD className="text-right">{payload}</TD>
+                  <TD>
+                    <StatusBadge tone={tone === 'success' ? 'success' : 'warning'}>
+                      {status}
+                    </StatusBadge>
+                  </TD>
+                  <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                    <span className="inline-flex items-center gap-1">
+                      <Link
+                        href="/diseno"
+                        className={rowIconClass}
+                        aria-label={`Editar ${plate}`}
+                        title="Editar"
+                      >
+                        <Icon icon={Settings} size={20} />
+                      </Link>
+                      <ConfirmDialog
+                        triggerLabel="Eliminar"
+                        trigger={{
+                          content: <Icon icon={Trash2} size={20} />,
+                          className: `${rowIconClass} ${rowIconDangerClass}`,
+                          ariaLabel: `Eliminar ${plate}`,
+                          title: 'Eliminar',
+                        }}
+                        title={`¿Eliminar «${plate}»?`}
+                        description="Deja de aparecer en las listas y en la planeación. Si te equivocas, lo recuperas en «Ver archivados»."
+                        confirmLabel="Eliminar"
+                        pendingLabel="Procesando…"
+                        destructive
+                        action={archiveDemo}
+                        fields={{}}
+                      />
+                    </span>
+                  </TD>
+                </TR>
+              ))}
             </TBody>
           </Table>
           <Pagination page={2} pageSize={20} total={54} hrefFor={(p) => `/diseno?pagina=${p}`} />

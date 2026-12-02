@@ -3,13 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type * as React from 'react';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
+import { RowActions } from '@/components/catalog/row-actions';
 import { Icon } from '@/components/icon';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { ROLE_LABELS, type AppRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
@@ -64,7 +65,7 @@ export default async function UsersPage({
             <TH>Empresa</TH>
             <TH>Roles</TH>
             <TH>Acceso</TH>
-            <TH>
+            <TH className="w-px">
               <span className="sr-only">Acciones</span>
             </TH>
           </tr>
@@ -94,10 +95,13 @@ export default async function UsersPage({
                   <StatusBadge tone="danger">Desactivado</StatusBadge>
                 )}
               </TD>
-              <TD className="text-right">
-                <Link href={`/administracion/usuarios/${p.id}`} className={rowActionClass}>
-                  Editar<span className="sr-only"> {p.full_name || p.email}</span>
-                </Link>
+              <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                <RowActions
+                  id={p.id}
+                  href={`/administracion/usuarios/${p.id}`}
+                  title={p.full_name || p.email || 'usuario'}
+                  editable
+                />
               </TD>
             </TR>
           ))}

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { Alert } from './alert';
 import { Field } from './field';
 import { Input } from './input';
+import { Select } from './select';
 import { StatusBadge } from './status-badge';
+import { CellStack } from './table';
 
 describe('design system components', () => {
   it('wires label, hint and error for screen readers', () => {
@@ -31,5 +33,32 @@ describe('design system components', () => {
   it('renders status with text, not color alone', () => {
     render(<StatusBadge tone="warning">Demora</StatusBadge>);
     expect(screen.getByText('Demora')).toHaveAttribute('data-tone', 'warning');
+  });
+
+  it('lists grouped options under their heading', () => {
+    render(
+      <Select
+        aria-label="Municipio"
+        options={[
+          { value: 'a', label: 'Choloma', group: 'Cortés' },
+          { value: 'b', label: 'San Pedro Sula', group: 'Cortés' },
+          { value: 'c', label: 'El Progreso', group: 'Yoro' },
+        ]}
+      />,
+    );
+    const groups = screen.getAllByRole('group');
+    expect(groups.map((g) => g.getAttribute('label'))).toEqual(['Cortés', 'Yoro']);
+    expect(groups[0]).toHaveTextContent('CholomaSan Pedro Sula');
+  });
+
+  it('shows a two-line cell only when it has details', () => {
+    const { container } = render(
+      <>
+        <CellStack primary="Fábrica Odessa" secondary="ODS-CHO · Fábrica" />
+        <CellStack primary="Sin detalles" secondary="" />
+      </>,
+    );
+    expect(screen.getByText('ODS-CHO · Fábrica')).toHaveClass('font-mono');
+    expect(container.querySelectorAll('.font-mono')).toHaveLength(1);
   });
 });

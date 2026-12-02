@@ -1,17 +1,20 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import Link from 'next/link';
 import * as React from 'react';
+import { RowActions, type RowRemoval } from '@/components/catalog/row-actions';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { matchesQuery } from '@/lib/catalog/search';
+import { cn } from '@/lib/utils';
 
 export interface FilterableColumn {
   header: string;
   className?: string | undefined;
+  /** Numbers and amounts align right (header and cells). */
+  align?: 'right' | undefined;
 }
 
 export interface FilterableRow {
@@ -21,7 +24,7 @@ export interface FilterableRow {
   /** Lowercase, accent-free text the query is matched against (what the row shows and more). */
   search: string;
   href: string;
-  /** Row name for screen readers on the action link ("Editar Fábrica Odessa"). */
+  /** Row name for screen readers on the action icons ("Editar Fábrica Odessa"). */
   title: string;
 }
 
@@ -53,7 +56,8 @@ export function FilterableTable({
   rows,
   initialQuery,
   placeholder,
-  actionLabel,
+  editable,
+  removal,
   basePath,
   archived,
   toolbarEnd,
@@ -64,7 +68,10 @@ export function FilterableTable({
   rows: readonly FilterableRow[];
   initialQuery: string;
   placeholder: string;
-  actionLabel: string;
+  /** Gear (edit) or eye (read-only) on each row. */
+  editable: boolean;
+  /** Trash or restore icon on each row; null when the user may not remove records. */
+  removal: RowRemoval | null;
   basePath: string;
   archived: boolean;
   toolbarEnd?: React.ReactNode;
@@ -147,9 +154,11 @@ export function FilterableTable({
             <THead>
               <tr>
                 {columns.map((c) => (
-                  <TH key={c.header}>{c.header}</TH>
+                  <TH key={c.header} className={cn(c.align === 'right' && 'text-right')}>
+                    {c.header}
+                  </TH>
                 ))}
-                <TH>
+                <TH className="w-px">
                   <span className="sr-only">Acciones</span>
                 </TH>
               </tr>
@@ -158,15 +167,24 @@ export function FilterableTable({
               {visible.map((row) => (
                 <TR key={row.id}>
                   {row.cells.map((cell, i) => (
-                    <TD key={columns[i]?.header ?? i} className={columns[i]?.className}>
+                    <TD
+                      key={columns[i]?.header ?? i}
+                      className={cn(
+                        columns[i]?.align === 'right' && 'text-right',
+                        columns[i]?.className,
+                      )}
+                    >
                       {cell}
                     </TD>
                   ))}
-                  <TD className="text-right whitespace-nowrap">
-                    <Link href={row.href} className={rowActionClass}>
-                      {actionLabel}
-                      <span className="sr-only"> {row.title}</span>
-                    </Link>
+                  <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                    <RowActions
+                      id={row.id}
+                      href={row.href}
+                      title={row.title}
+                      editable={editable}
+                      removal={removal}
+                    />
                   </TD>
                 </TR>
               ))}

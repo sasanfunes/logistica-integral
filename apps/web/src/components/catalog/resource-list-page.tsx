@@ -5,13 +5,14 @@ import type * as React from 'react';
 import { FilterableTable, type FilterableRow } from '@/components/catalog/filterable-table';
 import { LiveSearch } from '@/components/catalog/live-search';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
+import { RowActions, type RowRemoval } from '@/components/catalog/row-actions';
 import { Icon } from '@/components/icon';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
-import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { countryTimeZone, listAllRows, listRows, PAGE_SIZE } from '@/lib/catalog/data';
@@ -21,6 +22,7 @@ import { normalizeText } from '@/lib/catalog/search';
 import { areaOf, navItem } from '@/lib/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { asText } from '@/lib/catalog/values';
+import { cn } from '@/lib/utils';
 
 /** Row prepared for the browser: cells rendered here, search text = what it shows and more. */
 function filterableRow(def: ResourceDef, row: Row, base: string, timeZone: string): FilterableRow {
@@ -73,7 +75,14 @@ export async function ResourceListPage({
     return qs ? `${base}?${qs}` : base;
   };
   const placeholder = def.searchPlaceholder ?? 'Buscar';
-  const actionLabel = canWrite ? 'Editar' : 'Ver';
+  // Archived records are read-only until restored.
+  const editable = canWrite && !archived;
+  const removal: RowRemoval | null = hasAnyRole(user.roles, def.deleteRoles)
+    ? {
+        resource: def.slug,
+        op: def.removal === 'delete' ? 'delete' : archived ? 'restore' : 'archive',
+      }
+    : null;
 
   const archiveToggle =
     def.removal === 'archive' ? (
@@ -159,9 +168,11 @@ export async function ResourceListPage({
                 <THead>
                   <tr>
                     {def.columns.map((c) => (
-                      <TH key={c.header}>{c.header}</TH>
+                      <TH key={c.header} className={cn(c.align === 'right' && 'text-right')}>
+                        {c.header}
+                      </TH>
                     ))}
-                    <TH>
+                    <TH className="w-px">
                       <span className="sr-only">Acciones</span>
                     </TH>
                   </tr>
@@ -170,15 +181,21 @@ export async function ResourceListPage({
                   {server.rows.map((row) => (
                     <TR key={asText(row.id)}>
                       {def.columns.map((c) => (
-                        <TD key={c.header} className={c.className}>
+                        <TD
+                          key={c.header}
+                          className={cn(c.align === 'right' && 'text-right', c.className)}
+                        >
                           {c.cell(row, { timeZone })}
                         </TD>
                       ))}
-                      <TD className="text-right whitespace-nowrap">
-                        <Link href={`${base}/${asText(row.id)}`} className={rowActionClass}>
-                          {actionLabel}
-                          <span className="sr-only"> {def.title(row)}</span>
-                        </Link>
+                      <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                        <RowActions
+                          id={asText(row.id)}
+                          href={`${base}/${asText(row.id)}`}
+                          title={def.title(row)}
+                          editable={editable}
+                          removal={removal}
+                        />
                       </TD>
                     </TR>
                   ))}
@@ -201,11 +218,16 @@ export async function ResourceListPage({
       ) : (
         <FilterableTable
           caption={def.plural}
-          columns={def.columns.map((c) => ({ header: c.header, className: c.className }))}
+          columns={def.columns.map((c) => ({
+            header: c.header,
+            className: c.className,
+            align: c.align,
+          }))}
           rows={all.rows.map((row) => filterableRow(def, row, base, timeZone))}
           initialQuery={q}
           placeholder={placeholder}
-          actionLabel={actionLabel}
+          editable={editable}
+          removal={removal}
           basePath={base}
           archived={archived}
           toolbarEnd={archiveToggle}

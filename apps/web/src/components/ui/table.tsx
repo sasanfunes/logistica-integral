@@ -1,9 +1,11 @@
+import { Trash2 } from 'lucide-react';
 import type * as React from 'react';
+import { Icon } from '@/components/icon';
 import { cn } from '@/lib/utils';
 
 /**
- * Data table: surface header with mono labels, hairline rows. Scrolls horizontally inside
- * its own box on phones (the page itself never scrolls sideways).
+ * Data table: white header with small mono labels, hairline rows. Scrolls horizontally
+ * inside its own box on phones (the page itself never scrolls sideways).
  */
 export function Table({
   className,
@@ -22,7 +24,7 @@ export function Table({
 }
 
 export function THead(props: React.ComponentProps<'thead'>): React.JSX.Element {
-  return <thead className="bg-li-fog" {...props} />;
+  return <thead className="bg-white" {...props} />;
 }
 
 export function TBody(props: React.ComponentProps<'tbody'>): React.JSX.Element {
@@ -43,7 +45,7 @@ export function TH({ className, ...props }: React.ComponentProps<'th'>): React.J
     <th
       scope="col"
       className={cn(
-        'h-10 border-b border-li-line px-4 text-left lg:h-9 lg:px-3 font-mono text-[11px] font-medium tracking-[0.08em] whitespace-nowrap text-li-muted uppercase',
+        'h-11 border-b border-li-line px-4 text-left font-mono text-[11px] font-medium tracking-[0.08em] whitespace-nowrap text-li-muted uppercase lg:h-10',
         className,
       )}
       {...props}
@@ -53,13 +55,50 @@ export function TH({ className, ...props }: React.ComponentProps<'th'>): React.J
 
 export function TD({ className, ...props }: React.ComponentProps<'td'>): React.JSX.Element {
   return (
-    <td
-      className={cn('px-4 py-3 align-middle text-li-deep lg:px-3 lg:py-2', className)}
-      {...props}
-    />
+    <td className={cn('px-4 py-3 align-middle text-li-deep lg:py-2.5', className)} {...props} />
   );
 }
 
-/** «Editar» / «Ver» link at the end of a row (44 px touch target; 28 px on desktop). */
-export const rowActionClass =
-  'inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline lg:min-h-7';
+/**
+ * Two-line cell: the main value on top (bold) and its details below in small mono text,
+ * e.g. a site's name with «ODS-CHO · Fábrica».
+ */
+export function CellStack({
+  primary,
+  secondary,
+  strong = true,
+}: {
+  primary: React.ReactNode;
+  secondary?: React.ReactNode;
+  /** Bold main line (the row's name); false for ordinary values. */
+  strong?: boolean;
+}): React.JSX.Element {
+  return (
+    <span className="grid gap-0.5">
+      <span className={strong ? 'font-bold' : undefined}>{primary}</span>
+      {secondary !== undefined && secondary !== null && secondary !== '' && (
+        <span className="font-mono text-[12px] text-li-muted">{secondary}</span>
+      )}
+    </span>
+  );
+}
+
+/** Icon-only row action (edit, delete…): 44 px touch target, 32 px on desktop. */
+export const rowIconClass =
+  'inline-flex size-11 items-center justify-center rounded-[2px] text-li-muted transition-colors duration-200 hover:bg-li-fog hover:text-li-blue lg:size-8';
+
+/** Hover tone for a destructive row action. */
+export const rowIconDangerClass = 'hover:bg-li-danger-bg hover:text-li-danger';
+
+/** Trash icon that opens a ConfirmDialog (`trigger` prop) for a row: «Quitar Lun 07:00». */
+export function rowRemoveTrigger(
+  label: string,
+  name: string,
+): { content: React.ReactNode; className: string; ariaLabel: string; title: string } {
+  return {
+    content: <Icon icon={Trash2} size={20} />,
+    className: cn(rowIconClass, rowIconDangerClass),
+    ariaLabel: `${label} ${name}`,
+    title: label,
+  };
+}

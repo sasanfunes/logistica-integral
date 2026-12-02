@@ -6,7 +6,7 @@ import { ResourceForm } from '@/components/catalog/resource-form';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PageHeader } from '@/components/ui/page-header';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { rowRemoveTrigger, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import {
@@ -22,6 +22,7 @@ import { resourceBySlug, resourcePath, type ResourceDef, type Row } from '@/lib/
 import { areaOf, navItem } from '@/lib/navigation';
 import { createClient, type AppSupabaseClient } from '@/lib/supabase/server';
 import { asText } from '@/lib/catalog/values';
+import { cn } from '@/lib/utils';
 
 export async function ResourceEditPage({
   slug,
@@ -155,10 +156,12 @@ async function ChildSection({
           <THead>
             <tr>
               {def.columns.map((c) => (
-                <TH key={c.header}>{c.header}</TH>
+                <TH key={c.header} className={cn(c.align === 'right' && 'text-right')}>
+                  {c.header}
+                </TH>
               ))}
               {canWrite && (
-                <TH>
+                <TH className="w-px">
                   <span className="sr-only">Acciones</span>
                 </TH>
               )}
@@ -168,12 +171,18 @@ async function ChildSection({
             {rows.map((r: Row) => (
               <TR key={asText(r.id)}>
                 {def.columns.map((c) => (
-                  <TD key={c.header}>{c.cell(r, { timeZone })}</TD>
+                  <TD
+                    key={c.header}
+                    className={cn(c.align === 'right' && 'text-right', c.className)}
+                  >
+                    {c.cell(r, { timeZone })}
+                  </TD>
                 ))}
                 {canWrite && (
-                  <TD className="text-right">
+                  <TD className="py-1 text-right whitespace-nowrap lg:py-1">
                     <ConfirmDialog
                       triggerLabel="Quitar"
+                      trigger={rowRemoveTrigger('Quitar', def.title(r))}
                       title={`¿Quitar este ${def.singular}?`}
                       description="Se borra de forma definitiva."
                       confirmLabel="Quitar"

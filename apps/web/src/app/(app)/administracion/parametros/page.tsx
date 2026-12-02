@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type * as React from 'react';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
+import { RowActions } from '@/components/catalog/row-actions';
 import { Alert } from '@/components/ui/alert';
 import { PageHeader } from '@/components/ui/page-header';
-import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { CellStack, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { navItem } from '@/lib/navigation';
 import { CATEGORY_LABELS, formatSettingValue } from '@/lib/settings';
@@ -17,7 +18,9 @@ export default async function SettingsPage({
 }: {
   searchParams: SearchParams;
 }): Promise<React.JSX.Element> {
-  await requireRoles(navItem('parametros').roles);
+  const user = await requireRoles(navItem('parametros').roles);
+  // Only admins change parameters (RLS); everyone else opens them read-only.
+  const editable = hasAnyRole(user.roles, ['admin']);
   const supabase = await createClient();
   const [defs, settings] = supabase
     ? await Promise.all([
@@ -66,7 +69,7 @@ export default async function SettingsPage({
                 <TH className="w-1/2">Parámetro</TH>
                 <TH>Valor global</TH>
                 <TH>Excepciones</TH>
-                <TH>
+                <TH className="w-px">
                   <span className="sr-only">Acciones</span>
                 </TH>
               </tr>
@@ -77,20 +80,19 @@ export default async function SettingsPage({
                 .map((d) => (
                   <TR key={d.key}>
                     <TD>
-                      <b className="block">{d.label_es}</b>
-                      <span className="font-mono text-[11px] text-li-muted">{d.key}</span>
+                      <CellStack primary={d.label_es} secondary={d.key} />
                     </TD>
                     <TD className="whitespace-nowrap">
                       {globals.has(d.key) ? formatSettingValue(d, globals.get(d.key) ?? null) : '—'}
                     </TD>
                     <TD>{overrides.get(d.key) ?? 0}</TD>
-                    <TD className="text-right">
-                      <Link
+                    <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                      <RowActions
+                        id={d.key}
                         href={`/administracion/parametros/${encodeURIComponent(d.key)}`}
-                        className={rowActionClass}
-                      >
-                        Ver<span className="sr-only"> {d.label_es}</span>
-                      </Link>
+                        title={d.label_es}
+                        editable={editable}
+                      />
                     </TD>
                   </TR>
                 ))}

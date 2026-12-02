@@ -7,9 +7,11 @@ import { SubmitButton } from '@/components/ui/submit-button';
 /**
  * Confirmation before an action that is hard to undo. Native <dialog>: focus trap,
  * Escape closes, background inert. The confirm button submits `action` with `fields`.
+ * `trigger` replaces the default button's look (e.g. an icon button in a table row).
  */
 export function ConfirmDialog({
   triggerLabel,
+  trigger,
   title,
   description,
   confirmLabel,
@@ -19,6 +21,8 @@ export function ConfirmDialog({
   destructive = false,
 }: {
   triggerLabel: string;
+  /** Plain button with its own content and classes instead of the default Button. */
+  trigger?: { content: React.ReactNode; className: string; ariaLabel: string; title?: string };
   title: string;
   description: string;
   confirmLabel: string;
@@ -29,19 +33,28 @@ export function ConfirmDialog({
 }): React.JSX.Element {
   const ref = React.useRef<HTMLDialogElement>(null);
   const titleId = React.useId();
+  const open = (): void => ref.current?.showModal();
   return (
     <>
-      <Button
-        type="button"
-        variant={destructive ? 'destructive' : 'outline'}
-        onClick={() => ref.current?.showModal()}
-      >
-        {triggerLabel}
-      </Button>
+      {trigger ? (
+        <button
+          type="button"
+          onClick={open}
+          className={trigger.className}
+          aria-label={trigger.ariaLabel}
+          title={trigger.title}
+        >
+          {trigger.content}
+        </button>
+      ) : (
+        <Button type="button" variant={destructive ? 'destructive' : 'outline'} onClick={open}>
+          {triggerLabel}
+        </Button>
+      )}
       <dialog
         ref={ref}
         aria-labelledby={titleId}
-        className="m-auto w-[min(92vw,440px)] border-t-[3px] border-t-li-blue bg-white p-0 text-li-deep backdrop:bg-li-deep/60"
+        className="m-auto w-[min(92vw,440px)] border-t-[3px] border-t-li-blue bg-white p-0 text-left whitespace-normal text-li-deep backdrop:bg-li-deep/60"
       >
         <form action={action} className="grid gap-4 p-6">
           {Object.entries(fields).map(([name, value]) => (
