@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SelectOption } from '@/components/ui/select';
 import type { FieldDef, OptionSource } from '@/lib/catalog/fields';
+import { searchWords, wordPattern } from '@/lib/catalog/search';
 import type { ResourceDef, Row } from '@/lib/catalog/resources';
 import type { AppSupabaseClient } from '@/lib/supabase/server';
 import { asText } from '@/lib/catalog/values';
@@ -35,15 +36,6 @@ export async function countryTimeZone(supabase: AppSupabaseClient): Promise<stri
   return data.time_zone;
 }
 
-/** Removes characters with meaning in PostgREST filters from a search term. */
-export function sanitizeSearch(q: string): string {
-  return q
-    .replace(/[,()*%\\:."']/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 80);
-}
-
 export interface ListQuery {
   q: string;
   archived: boolean;
@@ -66,9 +58,12 @@ export async function listRows(
       ? request.not('archived_at', 'is', null)
       : request.is('archived_at', null);
   }
-  const term = sanitizeSearch(query.q);
-  if (term && def.searchColumns.length > 0) {
-    request = request.or(def.searchColumns.map((c) => `${c}.ilike.*${term}*`).join(','));
+  // Every word must appear in some searchable column, ignoring accents and case.
+  if (def.searchColumns.length > 0) {
+    for (const word of searchWords(query.q)) {
+      const pattern = wordPattern(word);
+      request = request.or(def.searchColumns.map((c) => `${c}.imatch.${pattern}`).join(','));
+    }
   }
   const { data, count, error } = await request;
   return { rows: (data ?? []) as unknown as Row[], total: count ?? 0, error: Boolean(error) };

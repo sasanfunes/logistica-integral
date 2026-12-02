@@ -1,13 +1,13 @@
-import { Archive, Plus, Search } from 'lucide-react';
+import { Archive, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type * as React from 'react';
+import { LiveSearch } from '@/components/catalog/live-search';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
 import { Icon } from '@/components/icon';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
@@ -78,23 +78,12 @@ export async function ResourceListPage({
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {def.searchColumns.length > 0 && (
-          <form role="search" action={base} className="flex min-w-0 flex-1 gap-2 sm:max-w-md">
-            {archived && <input type="hidden" name="archivados" value="1" />}
-            <label htmlFor="buscar" className="sr-only">
-              Buscar
-            </label>
-            <Input
-              id="buscar"
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder={def.searchPlaceholder ?? 'Buscar'}
-              className="min-w-0"
-            />
-            <Button type="submit" variant="secondary" size="icon" aria-label="Buscar">
-              <Icon icon={Search} size={20} />
-            </Button>
-          </form>
+          <LiveSearch
+            basePath={base}
+            initialQuery={q}
+            archived={archived}
+            placeholder={def.searchPlaceholder ?? 'Buscar'}
+          />
         )}
         {def.removal === 'archive' && (
           <Button asChild variant="text" className="ml-auto">
@@ -105,6 +94,10 @@ export async function ResourceListPage({
           </Button>
         )}
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        {q ? `${total} resultado${total === 1 ? '' : 's'} para «${q}»` : ''}
+      </p>
 
       {error ? (
         <Alert tone="danger" title="No pudimos cargar la lista. Recarga la página." />

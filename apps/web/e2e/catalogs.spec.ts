@@ -258,3 +258,31 @@ test('admin invites a user, edits roles and blocks access', async ({ page }, inf
   await expect(row).toContainText('Desactivado');
   await expect(row).toContainText('Consulta de empresa');
 });
+
+test('the list filters while typing, ignoring accents and word order', async ({ page }) => {
+  await signIn(page, USERS.planner);
+  await page.goto('/administracion/sitios');
+  const rows = page.getByRole('main').locator('tbody tr');
+  const box = page.getByRole('searchbox', { name: 'Buscar' });
+
+  // No Enter: the list updates after a short pause.
+  await box.pressSequentially('fabrica', { delay: 40 });
+  await expect(page).toHaveURL(/\?q=fabrica$/);
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('ODS-CHO');
+  await expect(box).toBeFocused();
+
+  await box.fill('choloma ODESSA');
+  await expect(rows).toHaveCount(1);
+  await box.fill('zzz-no-existe');
+  await expect(page.getByRole('main')).toContainText('Sin resultados para esa búsqueda');
+  await box.fill('');
+  await expect(page).toHaveURL(/\/administracion\/sitios$/);
+  await expect(rows).not.toHaveCount(1);
+
+  await page.goto('/administracion/camiones');
+  await page
+    .getByRole('searchbox', { name: 'Buscar' })
+    .pressSequentially('prueba-02', { delay: 40 });
+  await expect(page.getByRole('main').locator('tbody tr')).toHaveCount(3);
+});
