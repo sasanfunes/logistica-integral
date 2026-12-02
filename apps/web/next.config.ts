@@ -13,19 +13,27 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Internal workspace packages are shipped as TypeScript source.
   transpilePackages: ['@li/shared'],
+  // Always inlined (empty when unset) so code behind `if (process.env.NEXT_PUBLIC_SENTRY_DSN)`
+  // is removed at build time and Sentry never reaches the bundles without a DSN.
+  env: { NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN ?? '' },
   headers() {
     return Promise.resolve([{ source: '/:path*', headers: securityHeaders }]);
   },
 };
 
-// Sentry stays inert without a DSN; source maps upload only when SENTRY_AUTH_TOKEN is set.
-export default withSentryConfig(nextConfig, {
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN,
-  silent: !process.env.CI,
-  telemetry: false,
-  // No tunnel endpoint until Sentry is configured (less public surface).
-  tunnelRoute: false,
-  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
-});
+// Sentry is wired in only when a DSN exists at build time (D-003: no account yet). Without
+// it the build skips the SDK entirely, which keeps functions small and cold starts short.
+const sentryEnabled = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN);
+
+export default sentryEnabled
+  ? withSentryConfig(nextConfig, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      silent: !process.env.CI,
+      telemetry: false,
+      // No tunnel endpoint (less public surface).
+      tunnelRoute: false,
+      sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+    })
+  : nextConfig;

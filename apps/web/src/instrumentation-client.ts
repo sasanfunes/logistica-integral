@@ -1,6 +1,8 @@
-import * as Sentry from '@sentry/nextjs';
-import { sentryOptions } from './lib/sentry-options';
+// Browser side: Sentry is downloaded only when a DSN is configured (see instrumentation.ts).
+if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+  void Promise.all([import('@sentry/nextjs'), import('./lib/sentry-options')]).then(
+    ([Sentry, { sentryOptions }]) => Sentry.init(sentryOptions),
+  );
+}
 
-Sentry.init(sentryOptions);
-
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export {};

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type * as React from 'react';
+import { PendingHint } from '@/components/app-shell/pending-hint';
 import { Icon } from '@/components/icon';
 import type { NavGroup } from '@/lib/navigation';
 
@@ -33,6 +34,7 @@ export function ModuleGrid({ groups }: { groups: readonly NavGroup[] }): React.J
                       <h3 className="text-[15px] font-bold text-li-deep">{item.label}</h3>
                       <span className="text-sm leading-snug text-li-muted">{item.description}</span>
                     </span>
+                    <PendingHint />
                   </Link>
                 </li>
               ))}
