@@ -69,6 +69,36 @@ export async function listRows(
   return { rows: (data ?? []) as unknown as Row[], total: count ?? 0, error: Boolean(error) };
 }
 
+/** Lists up to this size are filtered in the browser (instant); larger ones on the server. */
+export const CLIENT_FILTER_CAP = 2000;
+
+/**
+ * Every row of the list (active or archived) when it fits under CLIENT_FILTER_CAP, so the
+ * browser can filter it while typing. `complete` is false when the list is larger.
+ */
+export async function listAllRows(
+  supabase: AppSupabaseClient,
+  def: ResourceDef,
+  archived: boolean,
+): Promise<{ rows: Row[]; complete: boolean; error: boolean }> {
+  let request = untyped(supabase)
+    .from(def.table)
+    .select(def.select)
+    .order(def.orderBy, { ascending: true })
+    .order('id', { ascending: true })
+    .limit(CLIENT_FILTER_CAP + 1);
+  if (def.removal === 'archive') {
+    request = archived ? request.not('archived_at', 'is', null) : request.is('archived_at', null);
+  }
+  const { data, error } = await request;
+  const rows = (data ?? []) as unknown as Row[];
+  return {
+    rows: rows.slice(0, CLIENT_FILTER_CAP),
+    complete: rows.length <= CLIENT_FILTER_CAP,
+    error: Boolean(error),
+  };
+}
+
 export async function getRow(
   supabase: AppSupabaseClient,
   def: ResourceDef,

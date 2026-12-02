@@ -2,6 +2,7 @@ import { Archive, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type * as React from 'react';
+import { FilterableTable, type FilterableRow } from '@/components/catalog/filterable-table';
 import { LiveSearch } from '@/components/catalog/live-search';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
 import { Icon } from '@/components/icon';
@@ -13,11 +14,27 @@ import { Pagination } from '@/components/ui/pagination';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
-import { countryTimeZone, listRows, PAGE_SIZE } from '@/lib/catalog/data';
-import { resourceBySlug, resourcePath } from '@/lib/catalog/resources';
+import { countryTimeZone, listAllRows, listRows, PAGE_SIZE } from '@/lib/catalog/data';
+import { nodeText } from '@/lib/catalog/node-text';
+import { resourceBySlug, resourcePath, type ResourceDef, type Row } from '@/lib/catalog/resources';
+import { normalizeText } from '@/lib/catalog/search';
 import { areaOf, navItem } from '@/lib/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { asText } from '@/lib/catalog/values';
+
+/** Row prepared for the browser: cells rendered here, search text = what it shows and more. */
+function filterableRow(def: ResourceDef, row: Row, base: string, timeZone: string): FilterableRow {
+  const cells = def.columns.map((c) => c.cell(row, { timeZone }));
+  const title = def.title(row);
+  const hidden = def.searchColumns.map((column) => asText(row[column]));
+  return {
+    id: asText(row.id),
+    cells,
+    search: normalizeText([nodeText(cells), title, ...hidden].join(' ')),
+    href: `${base}/${asText(row.id)}`,
+    title,
+  };
+}
 
 export async function ResourceListPage({
   slug,
@@ -39,10 +56,13 @@ export async function ResourceListPage({
 
   const supabase = await createClient();
   if (!supabase) notFound();
-  const [{ rows, total, error }, timeZone] = await Promise.all([
-    listRows(supabase, def, { q, archived, page }),
+  const [all, timeZone] = await Promise.all([
+    listAllRows(supabase, def, archived),
     countryTimeZone(supabase),
   ]);
+  // Lists that fit are filtered in the browser on every keystroke; larger ones page and
+  // search on the server.
+  const server = all.complete ? null : await listRows(supabase, def, { q, archived, page });
 
   const base = resourcePath(def);
   const href = (extra: Record<string, string | undefined>): string => {
@@ -52,6 +72,39 @@ export async function ResourceListPage({
     const qs = sp.toString();
     return qs ? `${base}?${qs}` : base;
   };
+  const placeholder = def.searchPlaceholder ?? 'Buscar';
+  const actionLabel = canWrite ? 'Editar' : 'Ver';
+
+  const archiveToggle =
+    def.removal === 'archive' ? (
+      <Button asChild variant="text" className="ml-auto">
+        <Link href={archived ? base : `${base}?archivados=1`}>
+          <Icon icon={Archive} size={20} />
+          {archived ? 'Ver activos' : 'Ver archivados'}
+        </Link>
+      </Button>
+    ) : null;
+
+  const noRecords = (
+    <EmptyState
+      icon={nav.icon}
+      title={
+        archived ? 'Aún no hay registros archivados' : `Aún no hay ${def.plural.toLowerCase()}`
+      }
+      description={
+        canWrite && !archived
+          ? `Agrega el primero con «${def.newLabel}».`
+          : 'Cuando se registren aparecerán aquí.'
+      }
+    />
+  );
+  const noMatches = (
+    <EmptyState
+      icon={nav.icon}
+      title="Sin resultados para esa búsqueda"
+      description="Prueba con otra palabra o revisa la ortografía."
+    />
+  );
 
   return (
     <>
@@ -76,90 +129,91 @@ export async function ResourceListPage({
       />
       <Notice code={firstParam(params.aviso)} />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {def.searchColumns.length > 0 && (
-          <LiveSearch
-            basePath={base}
-            initialQuery={q}
-            archived={archived}
-            placeholder={def.searchPlaceholder ?? 'Buscar'}
-          />
-        )}
-        {def.removal === 'archive' && (
-          <Button asChild variant="text" className="ml-auto">
-            <Link href={archived ? base : `${base}?archivados=1`}>
-              <Icon icon={Archive} size={20} />
-              {archived ? 'Ver activos' : 'Ver archivados'}
-            </Link>
-          </Button>
-        )}
-      </div>
-
-      <p className="sr-only" aria-live="polite">
-        {q ? `${total} resultado${total === 1 ? '' : 's'} para «${q}»` : ''}
-      </p>
-
-      {error ? (
+      {all.error || server?.error ? (
         <Alert tone="danger" title="No pudimos cargar la lista. Recarga la página." />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          icon={nav.icon}
-          title={
-            q
-              ? 'Sin resultados para esa búsqueda'
-              : archived
-                ? 'Aún no hay registros archivados'
-                : `Aún no hay ${def.plural.toLowerCase()}`
-          }
-          description={
-            q
-              ? 'Prueba con otra palabra o revisa la ortografía.'
-              : canWrite && !archived
-                ? `Agrega el primero con «${def.newLabel}».`
-                : 'Cuando se registren aparecerán aquí.'
-          }
-        />
-      ) : (
+      ) : server ? (
         <>
-          <Table caption={def.plural}>
-            <THead>
-              <tr>
-                {def.columns.map((c) => (
-                  <TH key={c.header}>{c.header}</TH>
-                ))}
-                <TH>
-                  <span className="sr-only">Acciones</span>
-                </TH>
-              </tr>
-            </THead>
-            <TBody>
-              {rows.map((row) => (
-                <TR key={asText(row.id)}>
-                  {def.columns.map((c) => (
-                    <TD key={c.header} className={c.className}>
-                      {c.cell(row, { timeZone })}
-                    </TD>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {def.searchColumns.length > 0 && (
+              <LiveSearch
+                basePath={base}
+                initialQuery={q}
+                archived={archived}
+                placeholder={placeholder}
+              />
+            )}
+            {archiveToggle}
+          </div>
+          <p className="sr-only" aria-live="polite">
+            {q ? `${server.total} resultado${server.total === 1 ? '' : 's'} para «${q}»` : ''}
+          </p>
+          {server.rows.length === 0 ? (
+            q ? (
+              noMatches
+            ) : (
+              noRecords
+            )
+          ) : (
+            <>
+              <Table caption={def.plural}>
+                <THead>
+                  <tr>
+                    {def.columns.map((c) => (
+                      <TH key={c.header}>{c.header}</TH>
+                    ))}
+                    <TH>
+                      <span className="sr-only">Acciones</span>
+                    </TH>
+                  </tr>
+                </THead>
+                <TBody>
+                  {server.rows.map((row) => (
+                    <TR key={asText(row.id)}>
+                      {def.columns.map((c) => (
+                        <TD key={c.header} className={c.className}>
+                          {c.cell(row, { timeZone })}
+                        </TD>
+                      ))}
+                      <TD className="text-right whitespace-nowrap">
+                        <Link
+                          href={`${base}/${asText(row.id)}`}
+                          className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
+                        >
+                          {actionLabel}
+                          <span className="sr-only"> {def.title(row)}</span>
+                        </Link>
+                      </TD>
+                    </TR>
                   ))}
-                  <TD className="text-right whitespace-nowrap">
-                    <Link
-                      href={`${base}/${asText(row.id)}`}
-                      className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-                    >
-                      {canWrite ? 'Editar' : 'Ver'}
-                      <span className="sr-only"> {def.title(row)}</span>
-                    </Link>
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-          <Pagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={total}
-            hrefFor={(p) => href({ pagina: String(p) })}
-          />
+                </TBody>
+              </Table>
+              <Pagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={server.total}
+                hrefFor={(p) => href({ pagina: String(p) })}
+              />
+            </>
+          )}
         </>
+      ) : all.rows.length === 0 ? (
+        <>
+          {archiveToggle && <div className="mb-4 flex">{archiveToggle}</div>}
+          {noRecords}
+        </>
+      ) : (
+        <FilterableTable
+          caption={def.plural}
+          columns={def.columns.map((c) => ({ header: c.header, className: c.className }))}
+          rows={all.rows.map((row) => filterableRow(def, row, base, timeZone))}
+          initialQuery={q}
+          placeholder={placeholder}
+          actionLabel={actionLabel}
+          basePath={base}
+          archived={archived}
+          toolbarEnd={archiveToggle}
+          noMatches={noMatches}
+        />
       )}
     </>
   );

@@ -42,3 +42,16 @@ export function wordPattern(word: string): string {
     })
     .join('');
 }
+
+/** Lowercase without accents ("Fábrica" → "fabrica", "Peña" → "pena"), for client-side matching. */
+export function normalizeText(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
+/** Every word of the query appears in the (already normalized) text. */
+export function matchesQuery(normalizedText: string, query: string): boolean {
+  return searchWords(query).every((w) => normalizedText.includes(normalizeText(w)));
+}

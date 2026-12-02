@@ -556,7 +556,7 @@ export const RESOURCES: readonly ResourceDef[] = [
       'id, plate, vehicle_type_id, region_id, home_site_id, status, cost_profile_id, gps_device_id, notes, archived_at, vehicle_types(name), regions(name), sites(code, name), cost_profiles(name)',
     orderBy: 'plate',
     searchColumns: ['plate', 'gps_device_id'],
-    searchPlaceholder: 'Buscar por placa',
+    searchPlaceholder: 'Buscar por placa, tipo, región o estado',
     columns: [
       { header: 'Placa', cell: (r) => <b className={mono}>{text(r, 'plate')}</b> },
       { header: 'Tipo', cell: (r) => rel(r, 'vehicle_types', 'name') ?? '—' },

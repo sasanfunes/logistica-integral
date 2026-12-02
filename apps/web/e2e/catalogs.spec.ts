@@ -259,30 +259,58 @@ test('admin invites a user, edits roles and blocks access', async ({ page }, inf
   await expect(row).toContainText('Consulta de empresa');
 });
 
-test('the list filters while typing, ignoring accents and word order', async ({ page }) => {
+test('the list filters on every keystroke, in the browser, ignoring accents and word order', async ({
+  page,
+}) => {
   await signIn(page, USERS.planner);
   await page.goto('/administracion/sitios');
-  const rows = page.getByRole('main').locator('tbody tr');
+  const main = page.getByRole('main');
+  const rows = main.locator('tbody tr');
   const box = page.getByRole('searchbox', { name: 'Buscar' });
+  await expect(rows).not.toHaveCount(0);
 
-  // No Enter: the list updates after a short pause.
-  await box.pressSequentially('fabrica', { delay: 40 });
-  await expect(page).toHaveURL(/\?q=fabrica$/);
+  // Filtering never goes back to the server for the list itself (link prefetches aside).
+  const listRequests: string[] = [];
+  page.on('request', (request) => {
+    const isPrefetch = request.headers()['next-router-prefetch'] !== undefined;
+    if (!isPrefetch && new URL(request.url()).pathname === '/administracion/sitios') {
+      listRequests.push(request.url());
+    }
+  });
+
+  await box.pressSequentially('fabr', { delay: 40 });
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('ODS-CHO');
+  await box.pressSequentially('ica', { delay: 40 });
+  await expect(rows).toHaveCount(1);
   await expect(box).toBeFocused();
+  await expect(page).toHaveURL(/\?q=fabrica$/);
 
   await box.fill('choloma ODESSA');
   await expect(rows).toHaveCount(1);
   await box.fill('zzz-no-existe');
-  await expect(page.getByRole('main')).toContainText('Sin resultados para esa búsqueda');
+  await expect(main).toContainText('Sin resultados para esa búsqueda');
   await box.fill('');
-  await expect(page).toHaveURL(/\/administracion\/sitios$/);
   await expect(rows).not.toHaveCount(1);
+  await expect(page).toHaveURL(/\/administracion\/sitios$/);
+  expect(listRequests).toEqual([]);
 
+  // Searches every visible column (the base site is not a search column) and keeps the
+  // filter in the address, so reloading or coming back shows the same rows.
   await page.goto('/administracion/camiones');
-  await page
-    .getByRole('searchbox', { name: 'Buscar' })
-    .pressSequentially('prueba-02', { delay: 40 });
-  await expect(page.getByRole('main').locator('tbody tr')).toHaveCount(3);
+  const truckRows = page.getByRole('main').locator('tbody tr');
+  const truckBox = page.getByRole('searchbox', { name: 'Buscar' });
+  await truckBox.pressSequentially('prueba-02', { delay: 40 });
+  await expect(truckRows).toHaveCount(3);
+  await truckBox.fill('cnv-sps prueba-02');
+  await expect(truckRows).toHaveCount(2);
+  await expect(page).toHaveURL(/\?q=cnv-sps\+prueba-02$/);
+  await page.reload();
+  await expect(page.getByRole('searchbox', { name: 'Buscar' })).toHaveValue('cnv-sps prueba-02');
+  await expect(truckRows).toHaveCount(2);
+  await truckRows.first().getByRole('link').click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
+  await page.goBack();
+  await expect(page.getByRole('searchbox', { name: 'Buscar' })).toHaveValue('cnv-sps prueba-02');
+  await expect(truckRows).toHaveCount(2);
 });

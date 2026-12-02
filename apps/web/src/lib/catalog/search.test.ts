@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchWords, wordPattern } from './search';
+import { matchesQuery, normalizeText, searchWords, wordPattern } from './search';
 
 const matches = (word: string, text: string): boolean =>
   new RegExp(wordPattern(word), 'iu').test(text);
@@ -18,5 +18,18 @@ describe('catalog search', () => {
     expect(matches('pena', 'Peña')).toBe(true);
     expect(matches('prueba-02', 'PRUEBA-02A')).toBe(true);
     expect(matches('fabrica', 'Sucursal')).toBe(false);
+  });
+});
+
+describe('client-side matching', () => {
+  it('matches every word in any order, ignoring accents and case', () => {
+    const text = normalizeText(
+      'ODS-CHO Fábrica Odessa (Choloma) Fábrica Odessa Cortés – El Progreso',
+    );
+    expect(matchesQuery(text, 'choloma ODESSA')).toBe(true);
+    expect(matchesQuery(text, 'cortes')).toBe(true);
+    expect(matchesQuery(text, 'odessa sps')).toBe(false);
+    expect(matchesQuery(text, '')).toBe(true);
+    expect(normalizeText('Peña Camión')).toBe('pena camion');
   });
 });
