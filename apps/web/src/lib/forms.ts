@@ -7,7 +7,7 @@ export interface FormState {
   /** First message per field. */
   fieldErrors?: Partial<Record<string, string>>;
   /** Values to keep in the form after an error (never passwords). */
-  values?: Record<string, string>;
+  values?: Record<string, string | string[]>;
   success?: string;
 }
 

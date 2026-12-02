@@ -39,3 +39,24 @@ export function primaryRoleLabel(userRoles: readonly AppRole[]): string {
   const role = ROLE_PRIORITY.find((r) => userRoles.includes(r));
   return role ? ROLE_LABELS[role] : 'Sin rol asignado';
 }
+
+/** What each role can do, shown when assigning roles. */
+export const ROLE_HINTS: Record<AppRole, string> = {
+  admin: 'Todo, incluidos usuarios, parámetros y productos.',
+  logistics_manager: 'Aprueba planes; edita flota, personal, sitios y costos.',
+  planner: 'Consulta catálogos y prepara planes.',
+  driver: 'Usa la app del chofer.',
+  helper: 'Ayudante de carga y descarga.',
+  company_viewer: 'Ve solo la información de su empresa.',
+  api_client: 'Sistema de pedidos de una empresa (máquina).',
+};
+
+/** Roles an administrator assigns from the web (api_client is for machines). */
+export const ASSIGNABLE_ROLES: readonly AppRole[] = [
+  'admin',
+  'logistics_manager',
+  'planner',
+  'driver',
+  'helper',
+  'company_viewer',
+];

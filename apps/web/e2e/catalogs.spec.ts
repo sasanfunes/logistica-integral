@@ -1,0 +1,260 @@
+import { expect, test, type Page } from '@playwright/test';
+import { requireSupabase, signIn, USERS } from './support/auth';
+
+test.beforeEach(() => requireSupabase());
+
+const desktopOnly = (name: string): void =>
+  test.skip(name !== 'desktop', 'Cambia datos: solo en el proyecto de escritorio');
+
+/** Unique suffix so repeated local runs do not collide. */
+const uid = (): string => Date.now().toString(36).toUpperCase().slice(-6);
+
+async function selectByLabel(page: Page, label: string, option: string | RegExp): Promise<void> {
+  // Optional fields add «Opcional» to the label.
+  const select = page.getByRole('combobox', { name: new RegExp(`^${label}`) });
+  const value = await select.locator('option', { hasText: option }).first().getAttribute('value');
+  await select.selectOption(value ?? '');
+}
+
+test('manager creates a truck type and a truck, edits, archives and restores it', async ({
+  page,
+}, info) => {
+  desktopOnly(info.project.name);
+  const id = uid();
+  await signIn(page, USERS.manager);
+
+  await page.goto('/catalogos/tipos-de-camion/nuevo');
+  await page.getByLabel('Nombre', { exact: true }).fill(`Rastra prueba ${id}`);
+  await page.getByLabel('Carrocería').fill('Rastra');
+  await page.getByLabel('Carga útil').fill('30,000');
+  await page.getByLabel('Volumen útil').fill('90');
+  await page.getByLabel('Peso bruto vehicular').fill('45000');
+  await page.getByLabel('Largo total').fill('16.5');
+  await page.getByLabel('Ancho total').fill('2.6');
+  await page.getByLabel('Alto total').fill('4.1');
+  await page.getByLabel('Ejes').fill('5');
+  await page.getByLabel('Articulado (rastra)').check();
+  await page.getByRole('button', { name: 'Crear tipo de camión' }).click();
+  await expect(page).toHaveURL(/\/catalogos\/tipos-de-camion\?aviso=guardado$/);
+  await expect(page.getByRole('row', { name: new RegExp(`Rastra prueba ${id}`) })).toContainText(
+    '30 t',
+  );
+
+  const plate = `E2E-${id}`;
+  await page.goto('/catalogos/camiones/nuevo');
+  await page.getByLabel('Placa').fill(plate.toLowerCase());
+  await selectByLabel(page, 'Tipo de camión', `Rastra prueba ${id}`);
+  await selectByLabel(page, 'Región', /Cortés/);
+  await selectByLabel(page, 'Sitio base', 'ODS-CHO');
+  await page.getByRole('button', { name: 'Crear camión' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Guardamos los cambios.');
+  const row = page.getByRole('row', { name: new RegExp(plate) });
+  await expect(row).toContainText('Disponible');
+
+  await row.getByRole('link', { name: /Editar/ }).click();
+  await selectByLabel(page, 'Estado', 'En mantenimiento');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByRole('row', { name: new RegExp(plate) })).toContainText(
+    'En mantenimiento',
+  );
+
+  await page
+    .getByRole('row', { name: new RegExp(plate) })
+    .getByRole('link', { name: /Editar/ })
+    .click();
+  await page.getByRole('button', { name: 'Archivar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Archivar' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Archivamos el registro.');
+  await expect(page.getByRole('row', { name: new RegExp(plate) })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Ver archivados' }).click();
+  await page
+    .getByRole('row', { name: new RegExp(plate) })
+    .getByRole('link', { name: /Editar/ })
+    .click();
+  await expect(page.getByLabel('Placa')).toBeDisabled();
+  await page.getByRole('button', { name: 'Restaurar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Restaurar' }).click();
+  await expect(page.getByRole('row', { name: new RegExp(plate) })).toBeVisible();
+});
+
+test('validation and database rules are explained in Spanish', async ({ page }, info) => {
+  desktopOnly(info.project.name);
+  await signIn(page, USERS.manager);
+
+  await page.goto('/catalogos/camiones/nuevo');
+  await page.getByLabel('Placa').fill('x');
+  await page.getByRole('button', { name: 'Crear camión' }).click();
+  await expect(page.getByText('Usa de 3 a 15 letras mayúsculas, números o guion.')).toBeVisible();
+  await expect(page.getByLabel('Tipo de camión')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Placa')).toHaveValue('x');
+
+  // Duplicate plate (unique constraint) → message on the field.
+  await page.getByLabel('Placa').fill('PRUEBA-02A');
+  await selectByLabel(page, 'Tipo de camión', /Plataforma/);
+  await selectByLabel(page, 'Región', /Cortés/);
+  await selectByLabel(page, 'Sitio base', 'ODS-CHO');
+  await page.getByRole('button', { name: 'Crear camión' }).click();
+  await expect(page.getByText('Ya existe un camión con esa placa.').first()).toBeVisible();
+
+  // Site outside every active region (trigger message).
+  await page.goto('/catalogos/sitios/nuevo');
+  await page.getByLabel('Código').fill(`FUERA-${uid()}`);
+  await page.getByLabel('Nombre', { exact: true }).fill('Sitio fuera de región');
+  await selectByLabel(page, 'Tipo de sitio', 'Patio');
+  await page.getByLabel('Latitud').fill('14.0723');
+  await page.getByLabel('Longitud').fill('-87.1921');
+  await page.getByRole('button', { name: 'Crear sitio' }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(
+    'no está dentro de ninguna región activa',
+  );
+});
+
+test('unavailability periods are entered in local time on the truck page', async ({
+  page,
+}, info) => {
+  desktopOnly(info.project.name);
+  await signIn(page, USERS.manager);
+  await page.goto('/catalogos/camiones?q=PRUEBA-05');
+  await page
+    .getByRole('link', { name: /Editar/ })
+    .first()
+    .click();
+  const section = page.locator('section#disponibilidad');
+  await section.getByLabel('Desde').fill('2026-12-20T07:30');
+  await section.getByLabel('Hasta').fill('2026-12-21T17:00');
+  await selectByLabel(page, 'Motivo', 'Mantenimiento');
+  await section.getByRole('button', { name: 'Agregar' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Guardamos los cambios.');
+  const row = page
+    .locator('section#disponibilidad')
+    .getByRole('row', { name: /20 dic 2026 · 07:30/ });
+  await expect(row).toContainText('21 dic 2026 · 17:00');
+  await row.getByRole('button', { name: 'Quitar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Quitar' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Eliminamos el registro.');
+});
+
+test('planner reads catalogs but cannot edit them nor open costs', async ({ page }) => {
+  await signIn(page, USERS.planner);
+  await page.goto('/catalogos/camiones');
+  await expect(page.getByRole('link', { name: 'Nuevo camión' })).toHaveCount(0);
+  await page.locator('tbody').getByRole('link', { name: /^Ver/ }).first().click();
+  await expect(page.getByLabel('Placa')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0);
+  await page.goto('/catalogos/costos');
+  await expect(page).toHaveURL(/\/inicio\?aviso=sin-permiso$/);
+  await page.goto('/catalogos/camiones/nuevo');
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Nuevo camión');
+});
+
+test('company viewer only sees its own company products and sites', async ({ page }) => {
+  await signIn(page, USERS.odessa);
+  await page.goto('/catalogos/productos');
+  const rows = page.getByRole('main').locator('tbody tr');
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByRole('main').locator('tbody')).not.toContainText('Construnova');
+  await page.goto('/catalogos/sitios');
+  await expect(page.getByRole('main').locator('tbody')).toContainText('ODS-CHO');
+  await expect(page.getByRole('main').locator('tbody')).not.toContainText('CNV-SPS');
+  await page.goto('/catalogos/camiones');
+  await expect(page).toHaveURL(/\/inicio\?aviso=sin-permiso$/);
+});
+
+test('catalog list fits a phone screen', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'Solo en teléfono');
+  await signIn(page, USERS.admin);
+  await page.goto('/catalogos/sitios');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('admin edits a parameter globally and by region; the history records it', async ({
+  page,
+}, info) => {
+  desktopOnly(info.project.name);
+  await signIn(page, USERS.admin);
+  await page.goto('/configuracion/parametros');
+  await page
+    .getByRole('row', { name: /Máximo de entregas por viaje/ })
+    .getByRole('link', { name: /Ver/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  const global = page
+    .locator('form')
+    .filter({ has: page.getByRole('button', { name: 'Guardar valor global' }) });
+  await global.getByLabel('Valor').fill('0');
+  await global.getByRole('button', { name: 'Guardar valor global' }).click();
+  await expect(page.getByRole('main').getByRole('alert').first()).toContainText(
+    'Debe ser al menos 1',
+  );
+  await global.getByLabel('Valor').fill('5');
+  await global.getByRole('button', { name: 'Guardar valor global' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Guardamos los cambios.');
+
+  const override = page
+    .locator('form')
+    .filter({ has: page.getByRole('button', { name: 'Guardar excepción' }) });
+  await selectByLabel(page, 'Aplica a', /Cortés/);
+  await override.getByLabel('Valor').fill('3');
+  await override.getByLabel('Notas').fill('Prueba E2E');
+  await override.getByRole('button', { name: 'Guardar excepción' }).click();
+  const overrideRow = page.getByRole('row', { name: /Cortés/ }).filter({ hasText: 'Prueba E2E' });
+  await expect(overrideRow).toContainText('3');
+  await expect(page.getByRole('table', { name: 'Historial de cambios' })).toContainText(
+    'Región: nuevo valor 3',
+  );
+
+  // Clean up: back to the default value and no override.
+  await overrideRow.getByRole('button', { name: 'Quitar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Quitar' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Eliminamos el registro.');
+  await global.getByLabel('Valor').fill('4');
+  await global.getByRole('button', { name: 'Guardar valor global' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Guardamos los cambios.');
+});
+
+test('manager reads parameters but cannot change them', async ({ page }) => {
+  await signIn(page, USERS.manager);
+  await page.goto('/configuracion/parametros/planning.cutoff_time');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guardar valor global' })).toHaveCount(0);
+  await page.goto('/configuracion/usuarios');
+  await expect(page).toHaveURL(/\/inicio\?aviso=sin-permiso$/);
+});
+
+test('admin invites a user, edits roles and blocks access', async ({ page }, info) => {
+  desktopOnly(info.project.name);
+  test.skip(process.env.E2E_FUNCTIONS === '0', 'Sin Edge Functions locales');
+  const email = `invitado-${uid().toLowerCase()}@prueba.local`;
+  await signIn(page, USERS.admin);
+  await page.goto('/configuracion/usuarios/invitar');
+  await page.getByLabel('Correo').fill(email);
+  await page.getByLabel('Nombre completo').fill('Invitado E2E');
+  await page.getByLabel('Consulta de empresa').check();
+  await page.getByRole('button', { name: 'Enviar invitación' }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(
+    'Elige la empresa del usuario',
+  );
+
+  await selectByLabel(page, 'Empresa', 'Odessa');
+  await page.getByRole('button', { name: 'Enviar invitación' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Enviamos la invitación.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invitado E2E');
+
+  await page.getByLabel('Planificador').check();
+  await page.getByRole('button', { name: 'Guardar roles' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Guardamos los cambios.');
+  await expect(page.getByLabel('Planificador')).toBeChecked();
+
+  await page.getByRole('button', { name: 'Desactivar acceso' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Desactivar' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Desactivamos el acceso.');
+  await page.goto('/configuracion/usuarios');
+  const row = page.getByRole('row', { name: new RegExp(email.replace('.', '\\.')) });
+  await expect(row).toContainText('Desactivado');
+  await expect(row).toContainText('Consulta de empresa');
+});
