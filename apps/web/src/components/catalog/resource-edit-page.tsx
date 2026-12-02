@@ -12,7 +12,14 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
-import { childRows, countryTimeZone, getRow, loadOptions } from '@/lib/catalog/data';
+import {
+  childRows,
+  countryTimeZone,
+  fetchOptionRows,
+  getRow,
+  loadOptions,
+  toOptions,
+} from '@/lib/catalog/data';
 import { rowToDefaults } from '@/lib/catalog/fields';
 import { resourceBySlug, resourcePath, type ResourceDef, type Row } from '@/lib/catalog/resources';
 import { navItem } from '@/lib/navigation';
@@ -39,13 +46,14 @@ export async function ResourceEditPage({
 
   const supabase = await createClient();
   if (!supabase) notFound();
-  const row = id ? await getRow(supabase, def, id) : null;
-  if (id && !row) notFound();
-
-  const [timeZone, options] = await Promise.all([
+  // One round trip: the record, the country's zone and the option lists load together.
+  const [row, timeZone, optionRows] = await Promise.all([
+    id ? getRow(supabase, def, id) : Promise.resolve(null),
     countryTimeZone(supabase),
-    loadOptions(supabase, def.fields, row),
+    fetchOptionRows(supabase, def.fields),
   ]);
+  if (id && !row) notFound();
+  const options = toOptions(def.fields, optionRows, row);
   const base = resourcePath(def);
   const params = await searchParams;
   const archived = Boolean(row?.archived_at);

@@ -15,8 +15,14 @@ export function untyped(supabase: AppSupabaseClient): SupabaseClient {
   return supabase;
 }
 
+// The country's zone changes rarely: keep it per server instance for a few minutes instead
+// of querying it on every page (still read from countries.time_zone, never hard-coded).
+const TIME_ZONE_TTL_MS = 5 * 60 * 1000;
+let timeZoneCache: { value: string; at: number } | null = null;
+
 /** Time zone of the operating country (countries.time_zone; never written in code). */
 export async function countryTimeZone(supabase: AppSupabaseClient): Promise<string> {
+  if (timeZoneCache && Date.now() - timeZoneCache.at < TIME_ZONE_TTL_MS) return timeZoneCache.value;
   const { data, error } = await supabase
     .from('countries')
     .select('time_zone')
@@ -25,6 +31,7 @@ export async function countryTimeZone(supabase: AppSupabaseClient): Promise<stri
     .limit(1)
     .maybeSingle();
   if (error || !data) throw new Error('No active country configured');
+  timeZoneCache = { value: data.time_zone, at: Date.now() };
   return data.time_zone;
 }
 
@@ -189,37 +196,60 @@ const SOURCES: Record<OptionSource, SourceSpec> = {
   },
 };
 
+export type OptionRows = Partial<Record<OptionSource, Row[]>>;
+
 /**
- * Options for every reference field. Archived rows are left out, except the value a record
+ * Rows behind every reference field, one query per source (archived rows included, so this
+ * can run in parallel with loading the record being edited).
+ */
+export async function fetchOptionRows(
+  supabase: AppSupabaseClient,
+  fields: readonly FieldDef[],
+): Promise<OptionRows> {
+  const db = untyped(supabase);
+  const sources = [
+    ...new Set(fields.flatMap((f) => (f.input.kind === 'reference' ? [f.input.source] : []))),
+  ];
+  const out: OptionRows = {};
+  await Promise.all(
+    sources.map(async (source) => {
+      const spec = SOURCES[source];
+      const columns = spec.archivable ? `${spec.select}, archived_at` : spec.select;
+      let q = db.from(spec.table).select(columns).order(spec.order).limit(500);
+      for (const [column, v] of Object.entries(spec.eq ?? {})) q = q.eq(column, v);
+      for (const [column, v] of Object.entries(spec.in ?? {})) q = q.in(column, [...v]);
+      const { data } = await q;
+      out[source] = (data ?? []) as unknown as Row[];
+    }),
+  );
+  return out;
+}
+
+/**
+ * Options per reference field. Archived rows are left out, except the value the record
  * already uses (so editing it does not silently change it).
  */
+export function toOptions(
+  fields: readonly FieldDef[],
+  rows: OptionRows,
+  current: Row | null,
+): Record<string, SelectOption[]> {
+  const out: Record<string, SelectOption[]> = {};
+  for (const field of fields) {
+    if (field.input.kind !== 'reference') continue;
+    const spec = SOURCES[field.input.source];
+    const keep = current?.[field.name];
+    out[field.name] = (rows[field.input.source] ?? [])
+      .filter((r) => !r.archived_at || r.id === keep)
+      .map((r) => ({ value: asText(r.id), label: spec.label(r) }));
+  }
+  return out;
+}
+
 export async function loadOptions(
   supabase: AppSupabaseClient,
   fields: readonly FieldDef[],
   current: Row | null = null,
 ): Promise<Record<string, SelectOption[]>> {
-  const db = untyped(supabase);
-  const out: Record<string, SelectOption[]> = {};
-  await Promise.all(
-    fields.map(async (field) => {
-      if (field.input.kind !== 'reference') return;
-      const spec = SOURCES[field.input.source];
-      let q = db.from(spec.table).select(spec.select).order(spec.order).limit(500);
-      for (const [column, v] of Object.entries(spec.eq ?? {})) q = q.eq(column, v);
-      for (const [column, v] of Object.entries(spec.in ?? {})) q = q.in(column, [...v]);
-      const keep = current?.[field.name];
-      if (spec.archivable) {
-        q =
-          typeof keep === 'string'
-            ? q.or(`archived_at.is.null,id.eq.${keep}`)
-            : q.is('archived_at', null);
-      }
-      const { data } = await q;
-      out[field.name] = ((data ?? []) as unknown as Row[]).map((r) => ({
-        value: asText(r.id),
-        label: spec.label(r),
-      }));
-    }),
-  );
-  return out;
+  return toOptions(fields, await fetchOptionRows(supabase, fields), current);
 }

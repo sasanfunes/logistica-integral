@@ -24,15 +24,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const userId = data?.claims.sub;
   if (typeof userId !== 'string') return null;
 
-  const [profile, roles] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('id, full_name, email, organization_id, is_active')
-      .eq('id', userId)
-      .maybeSingle(),
-    supabase.from('user_roles').select('role').eq('user_id', userId),
-  ]);
-  if (profile.error || !profile.data || roles.error) return null;
+  // Profile and roles in one request (RLS: own profile and own roles).
+  const profile = await supabase
+    .from('profiles')
+    .select('id, full_name, email, organization_id, is_active, user_roles(role)')
+    .eq('id', userId)
+    .maybeSingle();
+  if (profile.error || !profile.data) return null;
 
   return {
     id: profile.data.id,
@@ -40,7 +38,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     fullName: profile.data.full_name,
     organizationId: profile.data.organization_id,
     isActive: profile.data.is_active,
-    roles: [...new Set(roles.data.map((r) => r.role))],
+    roles: [...new Set(profile.data.user_roles.map((r) => r.role))],
   };
 });
 
