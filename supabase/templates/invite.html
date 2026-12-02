@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background: #f4f6f9;
+      font-family: Archivo, Arial, sans-serif;
+      color: #111827;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #f4f6f9; padding: 32px 16px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="560"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 560px;
+              width: 100%;
+              background: #ffffff;
+              border-top: 5px solid #ffb81c;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  background: #0a1c42;
+                  padding: 20px 28px;
+                  color: #ffffff;
+                  font-weight: 900;
+                  font-size: 14px;
+                  letter-spacing: -0.3px;
+                "
+              >
+                LOGÍSTICA<br />INTEGRAL
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px">
+                <h1 style="margin: 0 0 12px; font-size: 22px; color: #0a1c42">
+                  Te invitaron al sistema de fletes
+                </h1>
+                <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #374151">
+                  Logística Integral creó tu cuenta para el sistema de planeación y ejecución de
+                  fletes. Crea tu contraseña para entrar. El enlace vence en 24 horas.
+                </p>
+                <a
+                  href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/acceso/nueva-contrasena"
+                  style="
+                    display: inline-block;
+                    background: #ffb81c;
+                    color: #0a1c42;
+                    font-weight: 700;
+                    font-size: 14px;
+                    text-decoration: none;
+                    padding: 13px 20px;
+                    border-radius: 2px;
+                  "
+                >
+                  Crear mi contraseña
+                </a>
+                <p style="margin: 24px 0 0; font-size: 12px; line-height: 1.5; color: #657187">
+                  Si no esperabas esta invitación, ignora este correo.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
