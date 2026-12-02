@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(6);
+select plan(7);
 
 select is(
   (select coalesce(array_agg(c.relname::text order by c.relname), '{}')
@@ -50,9 +50,18 @@ select is(
 );
 
 select ok(
-  not has_schema_privilege('anon', 'private', 'usage')
-  and not has_schema_privilege('authenticated', 'private', 'usage'),
-  'API roles cannot use the private schema'
+  not has_schema_privilege('anon', 'private', 'usage'),
+  'anon cannot use the private schema'
+);
+
+-- authenticated may use `private` (RLS policies call its helpers) but may EXECUTE only this
+-- allow-list. The schema is never exposed through the Data API (config api.schemas).
+select is(
+  (select coalesce(array_agg(p.proname::text order by p.proname), '{}')
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'private' and has_function_privilege('authenticated', p.oid, 'execute')),
+  '{has_any_role,has_role,is_active_user,is_staff,is_valid_time_zone,setting_value_error,viewer_organization_ids}'::text[],
+  'authenticated can execute only the allow-listed private helpers'
 );
 
 select * from finish();

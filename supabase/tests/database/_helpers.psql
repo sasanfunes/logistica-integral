@@ -1,0 +1,43 @@
+-- Shared pgTAP helpers (included with \ir; not a test file). Everything is created inside
+-- the caller's transaction and rolled back with it.
+create schema if not exists tests;
+
+-- Creates an auth user (the profile is created by the on_auth_user_created trigger) and
+-- grants roles. Returns the user id.
+create or replace function tests.create_user(
+  p_email text,
+  p_roles public.app_role[] default '{}',
+  p_organization_id uuid default null,
+  p_active boolean default true
+) returns uuid language plpgsql as $$
+declare
+  v_id uuid := gen_random_uuid();
+  v_role public.app_role;
+begin
+  insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+                          raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  values (v_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', p_email, '',
+          now(), '{}', jsonb_build_object('full_name', split_part(p_email, '@', 1)), now(), now());
+  update public.profiles set is_active = p_active where id = v_id;
+  foreach v_role in array p_roles loop
+    insert into public.user_roles (user_id, role, organization_id)
+    values (v_id, v_role, case when v_role in ('company_viewer', 'api_client') then p_organization_id end);
+  end loop;
+  return v_id;
+end $$;
+
+-- Act as a signed-in user (role authenticated + JWT subject) until tests.reset_auth().
+create or replace function tests.authenticate_as(p_user uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+create or replace function tests.reset_auth() returns void language plpgsql as $$
+begin
+  perform set_config('role', 'postgres', true);
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+
+grant usage on schema tests to authenticated, anon;
+grant execute on all functions in schema tests to authenticated, anon;
