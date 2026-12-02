@@ -1,0 +1,2 @@
+# False positive: fake legacy-key string in a unit test (commit 3aad7d0), replaced afterwards.
+3aad7d080b31b6f94c5d87d6e18a800e439b0e28:apps/web/src/lib/env.test.ts:generic-api-key:19

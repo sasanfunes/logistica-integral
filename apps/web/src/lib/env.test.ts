@@ -16,7 +16,7 @@ describe('client env', () => {
 
   it('accepts only the publishable Supabase key', () => {
     expect(() =>
-      parseClientEnv({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'eyJhbGciOiJIUzI1NiJ9.legacy' }),
+      parseClientEnv({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'llave-que-no-es-publicable' }),
     ).toThrow(/llave publicable/);
     const env = parseClientEnv({
       NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
