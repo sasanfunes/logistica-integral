@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   addLocalDays,
+  formatLocalDate,
+  formatLocalDateTime,
   isValidTimeZone,
   secondsToTimeOfDay,
   timeOfDaySchema,
   timeOfDayToSeconds,
   toLocalDate,
+  toLocalDateTime,
   zonedToUtc,
 } from './time';
 
@@ -42,5 +45,20 @@ describe('time zones', () => {
 
   it('adds calendar days across month boundaries', () => {
     expect(addLocalDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+});
+
+describe('local date-time formatting', () => {
+  const tz = TZ;
+  it('converts an instant to local date and time', () => {
+    expect(toLocalDateTime(new Date('2026-11-05T20:30:00Z'), tz)).toEqual({
+      date: '2026-11-05',
+      time: '14:30',
+    });
+  });
+
+  it('formats like the design system', () => {
+    expect(formatLocalDate('2026-11-05')).toBe('05 nov 2026');
+    expect(formatLocalDateTime(new Date('2026-11-06T04:15:00Z'), tz)).toBe('05 nov 2026 · 22:15');
   });
 });

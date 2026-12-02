@@ -6,12 +6,19 @@ import { Icon } from '@/components/icon';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Chip } from '@/components/ui/chip';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field } from '@/components/ui/field';
-import { Input, Textarea } from '@/components/ui/input';
+import { Input, InputWithUnit, Textarea } from '@/components/ui/input';
 import { KpiCard } from '@/components/ui/kpi-card';
+import { PageHeader } from '@/components/ui/page-header';
+import { Pagination } from '@/components/ui/pagination';
 import { SectionTitle } from '@/components/ui/section-title';
+import { Select } from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { Timeline } from '@/components/ui/timeline';
 
 export const metadata: Metadata = { title: 'Sistema de diseño' };
@@ -176,6 +183,94 @@ export default function DesignSystemPage(): React.JSX.Element {
           />
         </div>
       </Block>
+
+      <Block title="Formularios y tablas (H1)">
+        <PageHeader
+          eyebrow="Red y flota"
+          title="Camiones"
+          description="Encabezado de página: etiqueta, título, descripción y acción principal."
+          actions={
+            <Button>
+              <Icon icon={Plus} size={20} />
+              Nuevo camión
+            </Button>
+          }
+        />
+        <div className="grid gap-6 md:grid-cols-3">
+          <Field
+            label="Tipo de camión"
+            hint="Selector nativo: mejor en teléfono y con lector de pantalla."
+          >
+            <Select
+              placeholder="Selecciona…"
+              options={[
+                { value: 'p25', label: 'Plataforma 2.5 t' },
+                { value: 'f5', label: 'Furgón 5 t' },
+              ]}
+              defaultValue="p25"
+            />
+          </Field>
+          <Field label="Carga útil" hint="Campo con unidad.">
+            <InputWithUnit unit="kg" inputMode="decimal" defaultValue="2500" />
+          </Field>
+          <div className="grid content-start">
+            <Checkbox
+              label="Tiene montacargas"
+              hint="Define el tiempo de carga por defecto."
+              defaultChecked
+            />
+            <Checkbox label="Articulado (rastra)" />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip>Planificador</Chip>
+          <Chip>Gerente de logística</Chip>
+          <ConfirmDialog
+            triggerLabel="Archivar"
+            title="¿Archivar PRUEBA-02A?"
+            description="Deja de aparecer en las listas y en la planeación. Puedes restaurarlo después."
+            confirmLabel="Archivar"
+            pendingLabel="Procesando…"
+            destructive
+            action={archiveDemo}
+            fields={{}}
+          />
+        </div>
+        <div>
+          <Table caption="Ejemplo de tabla">
+            <THead>
+              <tr>
+                <TH>Placa</TH>
+                <TH>Tipo</TH>
+                <TH>Estado</TH>
+              </tr>
+            </THead>
+            <TBody>
+              <TR>
+                <TD className="font-mono text-[12px]">PRUEBA-02A</TD>
+                <TD>Plataforma 2.5 t</TD>
+                <TD>
+                  <StatusBadge tone="success">Disponible</StatusBadge>
+                </TD>
+              </TR>
+              <TR>
+                <TD className="font-mono text-[12px]">PRUEBA-05B</TD>
+                <TD>Furgón 5 t</TD>
+                <TD>
+                  <StatusBadge tone="warning">En mantenimiento</StatusBadge>
+                </TD>
+              </TR>
+            </TBody>
+          </Table>
+          <Pagination page={2} pageSize={20} total={54} hrefFor={(p) => `/diseno?pagina=${p}`} />
+        </div>
+      </Block>
     </main>
   );
+}
+
+// Demo only: the reference page has no data to archive.
+async function archiveDemo(): Promise<void> {
+  'use server';
+  await Promise.resolve();
 }

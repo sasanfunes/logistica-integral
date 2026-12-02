@@ -1,0 +1,69 @@
+'use client';
+
+import * as React from 'react';
+import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/ui/submit-button';
+
+/**
+ * Confirmation before an action that is hard to undo. Native <dialog>: focus trap,
+ * Escape closes, background inert. The confirm button submits `action` with `fields`.
+ */
+export function ConfirmDialog({
+  triggerLabel,
+  title,
+  description,
+  confirmLabel,
+  pendingLabel,
+  action,
+  fields,
+  destructive = false,
+}: {
+  triggerLabel: string;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  pendingLabel: string;
+  action: (formData: FormData) => void | Promise<void>;
+  fields: Record<string, string>;
+  destructive?: boolean;
+}): React.JSX.Element {
+  const ref = React.useRef<HTMLDialogElement>(null);
+  const titleId = React.useId();
+  return (
+    <>
+      <Button
+        type="button"
+        variant={destructive ? 'destructive' : 'outline'}
+        onClick={() => ref.current?.showModal()}
+      >
+        {triggerLabel}
+      </Button>
+      <dialog
+        ref={ref}
+        aria-labelledby={titleId}
+        className="m-auto w-[min(92vw,440px)] border-t-[3px] border-t-li-blue bg-white p-0 text-li-deep backdrop:bg-li-deep/60"
+      >
+        <form action={action} className="grid gap-4 p-6">
+          {Object.entries(fields).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))}
+          <h2 id={titleId} className="text-lg font-bold">
+            {title}
+          </h2>
+          <p className="text-sm leading-relaxed text-li-muted">{description}</p>
+          <div className="mt-2 flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="text" onClick={() => ref.current?.close()}>
+              Cancelar
+            </Button>
+            <SubmitButton
+              variant={destructive ? 'destructive' : 'secondary'}
+              pendingLabel={pendingLabel}
+            >
+              {confirmLabel}
+            </SubmitButton>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}

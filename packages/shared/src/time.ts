@@ -81,3 +81,38 @@ export function addLocalDays(localDate: string, days: number): string {
   const date = new Date(Date.UTC(y, mo - 1, d + days));
   return date.toISOString().slice(0, 10);
 }
+
+/** Absolute instant → local date and time ("YYYY-MM-DD", "HH:MM") in an IANA zone. */
+export function toLocalDateTime(instant: Date, timeZone: string): { date: string; time: string } {
+  const zoned = new TZDate(instant.getTime(), timeZone);
+  const h = String(zoned.getHours()).padStart(2, '0');
+  const m = String(zoned.getMinutes()).padStart(2, '0');
+  return { date: toLocalDate(instant, timeZone), time: `${h}:${m}` };
+}
+
+const MONTHS_ES = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/** Design-system date format: "05 nov 2026" (local calendar date "YYYY-MM-DD"). */
+export function formatLocalDate(localDate: string): string {
+  const [y, m, d] = localDateSchema.parse(localDate).split('-') as [string, string, string];
+  return `${d} ${MONTHS_ES[Number(m) - 1] ?? m} ${y}`;
+}
+
+/** Design-system date-time format: "05 nov 2026 · 14:30" in the given zone. */
+export function formatLocalDateTime(instant: Date, timeZone: string): string {
+  const { date, time } = toLocalDateTime(instant, timeZone);
+  return `${formatLocalDate(date)} · ${time}`;
+}
