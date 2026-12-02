@@ -25,12 +25,23 @@ insert into public.drivers (profile_id, full_name, region_id)
 values (:'driver', 'Chofer de prueba', '00000000-0000-4000-8000-000000000101'),
        (null, 'Otro chofer', '00000000-0000-4000-8000-000000000101');
 
+-- Baselines read with full rights, so the checks hold on any dev database (seed + local edits).
+select count(*) as n_vehicles from public.vehicles \gset
+select count(*) as n_sites from public.sites \gset
+select count(*) as n_products from public.products \gset
+select count(*) as n_drivers from public.drivers \gset
+select count(*) as n_costs from public.cost_profiles \gset
+select count(*) as n_categories from public.product_categories \gset
+select count(*) as n_odessa from public.products where organization_id = :'odessa' \gset
+select count(*) as n_cnv from public.products where organization_id = :'cnv' \gset
+select array_agg(code::text order by code) as odessa_sites from public.sites where organization_id = :'odessa' \gset
+
 -- ================= planner: reads catalogs, writes nothing, no costs =================
 select tests.authenticate_as(:'planner');
-select is((select count(*)::int from public.vehicles), 8, 'planner reads vehicles');
-select is((select count(*)::int from public.sites), 3, 'planner reads sites');
-select is((select count(*)::int from public.products), 6, 'planner reads every product');
-select is((select count(*)::int from public.drivers), 2, 'planner reads drivers');
+select is((select count(*)::int from public.vehicles), :n_vehicles, 'planner reads vehicles');
+select is((select count(*)::int from public.sites), :n_sites, 'planner reads sites');
+select is((select count(*)::int from public.products), :n_products, 'planner reads every product');
+select is((select count(*)::int from public.drivers), :n_drivers, 'planner reads drivers');
 select is((select count(*)::int from public.cost_profiles), 0, 'planner does NOT see cost profiles');
 select throws_ok(
   $$ insert into public.vehicle_types (name, body_type, payload_kg, volume_m3, overall_length_m, width_m, height_m, gross_weight_kg, axle_count)
@@ -48,7 +59,7 @@ select lives_ok(
   'manager adds a trailer type as a single row (no code change)');
 update public.vehicles set status = 'maintenance' where plate = 'PRUEBA-10A';
 select is((select status::text from public.vehicles where plate = 'PRUEBA-10A'), 'maintenance', 'manager updates vehicle status');
-select is((select count(*)::int from public.cost_profiles), 4, 'manager reads cost profiles');
+select is((select count(*)::int from public.cost_profiles), :n_costs, 'manager reads cost profiles');
 select lives_ok(
   $$ insert into public.cost_profiles (name, currency, fixed_per_day, per_km, valid_from) values ('Perfil nuevo', 'HNL', 1000, 10, '2026-12-02') $$,
   'manager creates cost profiles');
@@ -113,10 +124,10 @@ select is(
 -- ================= company viewer (Odessa) =================
 select tests.authenticate_as(:'v_odessa');
 select is((select array_agg(legal_name::text) from public.organizations), '{Odessa}'::text[], 'Odessa viewer sees only Odessa');
-select is((select count(*)::int from public.products), 4, 'Odessa viewer sees only Odessa products');
+select is((select count(*)::int from public.products), :n_odessa + 1, 'Odessa viewer sees only Odessa products (incl. the one the admin added)');
 select is((select count(*)::int from public.products where organization_id = :'cnv'), 0, 'Odessa viewer does NOT see Construnova products');
-select is((select array_agg(code::text) from public.sites), '{ODS-CHO}'::text[], 'Odessa viewer sees only its own site');
-select is((select count(*)::int from public.product_categories), 5, 'company viewers see product categories');
+select is((select array_agg(code::text order by code) from public.sites), :'odessa_sites'::text[], 'Odessa viewer sees only its own sites');
+select is((select count(*)::int from public.product_categories), :n_categories, 'company viewers see product categories');
 select is((select count(*)::int from public.vehicles), 0, 'company viewers do not see the fleet');
 select is((select count(*)::int from public.drivers), 0, 'company viewers do not see personnel');
 select is((select count(*)::int from public.cost_profiles), 0, 'company viewers do not see costs');
@@ -130,13 +141,13 @@ select tests.reset_auth();
 
 -- ================= company viewer (Construnova) =================
 select tests.authenticate_as(:'v_cnv');
-select is((select count(*)::int from public.products), 3, 'Construnova viewer sees only its 3 products');
+select is((select count(*)::int from public.products), :n_cnv, 'Construnova viewer sees only its own products');
 select is((select count(*)::int from public.products where organization_id = :'odessa'), 0, 'Construnova viewer does NOT see Odessa products');
 select tests.reset_auth();
 
 -- ================= user with two roles (planner + Odessa viewer) =================
 select tests.authenticate_as(:'multi');
-select is((select count(*)::int from public.products), 7, 'roles add up: a planner who is also a viewer sees everything a planner sees');
+select is((select count(*)::int from public.products), :n_products + 1, 'roles add up: a planner who is also a viewer sees everything a planner sees');
 select tests.reset_auth();
 
 -- ================= driver =================
