@@ -15,21 +15,19 @@ import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { countryTimeZone, listRows, PAGE_SIZE } from '@/lib/catalog/data';
 import { resourceBySlug, resourcePath } from '@/lib/catalog/resources';
-import { navItem } from '@/lib/navigation';
+import { areaOf, navItem } from '@/lib/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { asText } from '@/lib/catalog/values';
 
 export async function ResourceListPage({
-  section,
   slug,
   searchParams,
 }: {
-  section: 'catalogos' | 'configuracion';
   slug: string;
   searchParams: SearchParams;
 }): Promise<React.JSX.Element> {
   const def = resourceBySlug(slug);
-  if (!def || def.section !== section || def.parent) notFound();
+  if (!def || def.parent) notFound();
   const nav = navItem(def.navId);
   const user = await requireRoles(nav.roles);
   const canWrite = hasAnyRole(user.roles, def.writeRoles);
@@ -58,7 +56,11 @@ export async function ResourceListPage({
   return (
     <>
       <PageHeader
-        eyebrow={archived ? `${def.plural} · archivados` : def.plural}
+        eyebrow={
+          archived
+            ? `${areaOf(def.navId) ?? def.plural} · archivados`
+            : (areaOf(def.navId) ?? def.plural)
+        }
         title={def.plural}
         description={def.description}
         actions={

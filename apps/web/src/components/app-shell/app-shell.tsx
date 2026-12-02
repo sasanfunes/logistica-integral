@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, LogOut } from 'lucide-react';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type * as React from 'react';
@@ -8,7 +8,7 @@ import { signOut } from '@/app/acceso/actions';
 import { BrandSymbol } from '@/components/brand/brand-mark';
 import { Icon } from '@/components/icon';
 import type { AppRole } from '@/lib/auth/roles';
-import { NAV_GROUPS, navItemForPath } from '@/lib/navigation';
+import { moduleFrameForPath } from '@/lib/navigation';
 
 export interface ShellUser {
   fullName: string;
@@ -23,8 +23,8 @@ function initials(name: string, email: string): string {
 }
 
 /**
- * Application frame: top bar (brand, greeting with today's date, user and sign-out), a
- * path back to the modules on inner pages, and a footer. Modules live on the home page.
+ * Application frame. Home: top bar with brand, greeting and today's date. Inside a module
+ * (administration panel): back button + module name. User and sign-out always on the right.
  */
 export function AppShell({
   user,
@@ -37,10 +37,8 @@ export function AppShell({
   children: React.ReactNode;
 }): React.JSX.Element {
   const pathname = usePathname();
-  const active = navItemForPath(pathname);
-  const activeGroup = NAV_GROUPS.find((g) => g.items.some((i) => i.id === active?.id));
+  const frame = moduleFrameForPath(pathname);
   const firstName = user.fullName.split(' ')[0] || user.email;
-  const onHome = !active || active.id === 'inicio';
 
   return (
     <div className="flex min-h-dvh flex-col bg-li-fog">
@@ -53,19 +51,36 @@ export function AppShell({
 
       <header className="sticky top-0 z-20 border-b border-li-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
-          <Link
-            href="/inicio"
-            className="grid size-11 shrink-0 place-items-center bg-li-deep text-white sm:size-12"
-            aria-label="Logística Integral, ir a los módulos"
-          >
-            <BrandSymbol size={26} />
-          </Link>
-          <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold text-li-deep sm:text-[17px]">
-              Hola, {firstName}
-            </p>
-            <p className="truncate text-[12px] text-li-muted sm:text-[13px]">{today}</p>
-          </div>
+          {frame ? (
+            <>
+              <Link
+                href={frame.backHref}
+                className="grid size-11 shrink-0 place-items-center border border-li-line text-li-blue transition-colors duration-200 hover:border-li-blue hover:bg-li-fog"
+              >
+                <Icon icon={ArrowLeft} size={20} />
+                <span className="sr-only">Volver</span>
+              </Link>
+              <p className="min-w-0 truncate font-mono text-[13px] font-semibold tracking-[0.12em] text-li-deep uppercase sm:text-[14px]">
+                {frame.title}
+              </p>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/inicio"
+                className="grid size-11 shrink-0 place-items-center bg-li-deep text-white sm:size-12"
+                aria-label="Logística Integral, ir al inicio"
+              >
+                <BrandSymbol size={26} />
+              </Link>
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-bold text-li-deep sm:text-[17px]">
+                  Hola, {firstName}
+                </p>
+                <p className="truncate text-[12px] text-li-muted sm:text-[13px]">{today}</p>
+              </div>
+            </>
+          )}
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <div
@@ -96,33 +111,6 @@ export function AppShell({
         id="contenido"
         className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
       >
-        {!onHome && active && (
-          <nav
-            aria-label="Ruta"
-            className="mb-5 flex flex-wrap items-center gap-2 font-mono text-[12px] tracking-[0.06em] text-li-muted uppercase"
-          >
-            <Link
-              href="/inicio"
-              className="font-semibold text-li-blue underline-offset-4 hover:underline"
-            >
-              Módulos
-            </Link>
-            {activeGroup && (
-              <>
-                <Icon icon={ChevronRight} size={16} />
-                <span>{activeGroup.label}</span>
-              </>
-            )}
-            <Icon icon={ChevronRight} size={16} />
-            <Link
-              href={active.href}
-              aria-current="page"
-              className="font-semibold text-li-deep underline-offset-4 hover:underline"
-            >
-              {active.label}
-            </Link>
-          </nav>
-        )}
         {children}
       </main>
 

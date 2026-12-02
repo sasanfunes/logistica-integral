@@ -1,13 +1,16 @@
+import { z } from '@li/shared';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import type * as React from 'react';
 import type { SearchParams } from '@/components/catalog/notice';
 import { ResourceEditPage } from '@/components/catalog/resource-edit-page';
 import { resourceBySlug } from '@/lib/catalog/resources';
 
-type Params = Promise<{ recurso: string }>;
+type Params = Promise<{ recurso: string; id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  return { title: resourceBySlug((await params).recurso)?.newLabel ?? 'Nuevo registro' };
+  const def = resourceBySlug((await params).recurso);
+  return { title: def ? `Editar ${def.singular}` : 'Catálogo' };
 }
 
 export default async function Page({
@@ -17,11 +20,7 @@ export default async function Page({
   params: Params;
   searchParams: SearchParams;
 }): Promise<React.JSX.Element> {
-  return (
-    <ResourceEditPage
-      section="catalogos"
-      slug={(await params).recurso}
-      searchParams={searchParams}
-    />
-  );
+  const { recurso, id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  return <ResourceEditPage slug={recurso} id={id} searchParams={searchParams} />;
 }

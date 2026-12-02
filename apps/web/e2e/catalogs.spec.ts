@@ -23,7 +23,7 @@ test('manager creates a truck type and a truck, edits, archives and restores it'
   const id = uid();
   await signIn(page, USERS.manager);
 
-  await page.goto('/catalogos/tipos-de-camion/nuevo');
+  await page.goto('/administracion/tipos-de-camion/nuevo');
   await page.getByLabel('Nombre', { exact: true }).fill(`Rastra prueba ${id}`);
   await page.getByLabel('Carrocería').fill('Rastra');
   await page.getByLabel('Carga útil').fill('30,000');
@@ -35,13 +35,13 @@ test('manager creates a truck type and a truck, edits, archives and restores it'
   await page.getByLabel('Ejes').fill('5');
   await page.getByLabel('Articulado (rastra)').check();
   await page.getByRole('button', { name: 'Crear tipo de camión' }).click();
-  await expect(page).toHaveURL(/\/catalogos\/tipos-de-camion\?aviso=guardado$/);
+  await expect(page).toHaveURL(/\/administracion\/tipos-de-camion\?aviso=guardado$/);
   await expect(page.getByRole('row', { name: new RegExp(`Rastra prueba ${id}`) })).toContainText(
     '30 t',
   );
 
   const plate = `E2E-${id}`;
-  await page.goto('/catalogos/camiones/nuevo');
+  await page.goto('/administracion/camiones/nuevo');
   await page.getByLabel('Placa').fill(plate.toLowerCase());
   await selectByLabel(page, 'Tipo de camión', `Rastra prueba ${id}`);
   await selectByLabel(page, 'Región', /Cortés/);
@@ -82,7 +82,7 @@ test('validation and database rules are explained in Spanish', async ({ page }, 
   desktopOnly(info.project.name);
   await signIn(page, USERS.manager);
 
-  await page.goto('/catalogos/camiones/nuevo');
+  await page.goto('/administracion/camiones/nuevo');
   await page.getByLabel('Placa').fill('x');
   await page.getByRole('button', { name: 'Crear camión' }).click();
   await expect(page.getByText('Usa de 3 a 15 letras mayúsculas, números o guion.')).toBeVisible();
@@ -98,7 +98,7 @@ test('validation and database rules are explained in Spanish', async ({ page }, 
   await expect(page.getByText('Ya existe un camión con esa placa.').first()).toBeVisible();
 
   // Site outside every active region (trigger message).
-  await page.goto('/catalogos/sitios/nuevo');
+  await page.goto('/administracion/sitios/nuevo');
   await page.getByLabel('Código').fill(`FUERA-${uid()}`);
   await page.getByLabel('Nombre', { exact: true }).fill('Sitio fuera de región');
   await selectByLabel(page, 'Tipo de sitio', 'Patio');
@@ -115,7 +115,7 @@ test('unavailability periods are entered in local time on the truck page', async
 }, info) => {
   desktopOnly(info.project.name);
   await signIn(page, USERS.manager);
-  await page.goto('/catalogos/camiones?q=PRUEBA-05');
+  await page.goto('/administracion/camiones?q=PRUEBA-05');
   await page
     .getByRole('link', { name: /Editar/ })
     .first()
@@ -137,34 +137,34 @@ test('unavailability periods are entered in local time on the truck page', async
 
 test('planner reads catalogs but cannot edit them nor open costs', async ({ page }) => {
   await signIn(page, USERS.planner);
-  await page.goto('/catalogos/camiones');
+  await page.goto('/administracion/camiones');
   await expect(page.getByRole('link', { name: 'Nuevo camión' })).toHaveCount(0);
   await page.locator('tbody').getByRole('link', { name: /^Ver/ }).first().click();
   await expect(page.getByLabel('Placa')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0);
-  await page.goto('/catalogos/costos');
+  await page.goto('/administracion/costos');
   await expect(page).toHaveURL(/\/inicio\?aviso=sin-permiso$/);
-  await page.goto('/catalogos/camiones/nuevo');
+  await page.goto('/administracion/camiones/nuevo');
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Nuevo camión');
 });
 
 test('company viewer only sees its own company products and sites', async ({ page }) => {
   await signIn(page, USERS.odessa);
-  await page.goto('/catalogos/productos');
+  await page.goto('/administracion/productos');
   const rows = page.getByRole('main').locator('tbody tr');
   await expect(rows).toHaveCount(3);
   await expect(page.getByRole('main').locator('tbody')).not.toContainText('Construnova');
-  await page.goto('/catalogos/sitios');
+  await page.goto('/administracion/sitios');
   await expect(page.getByRole('main').locator('tbody')).toContainText('ODS-CHO');
   await expect(page.getByRole('main').locator('tbody')).not.toContainText('CNV-SPS');
-  await page.goto('/catalogos/camiones');
+  await page.goto('/administracion/camiones');
   await expect(page).toHaveURL(/\/inicio\?aviso=sin-permiso$/);
 });
 
 test('catalog list fits a phone screen', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'Solo en teléfono');
   await signIn(page, USERS.admin);
-  await page.goto('/catalogos/sitios');
+  await page.goto('/administracion/sitios');
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -176,7 +176,7 @@ test('admin edits a parameter globally and by region; the history records it', a
 }, info) => {
   desktopOnly(info.project.name);
   await signIn(page, USERS.admin);
-  await page.goto('/configuracion/parametros');
+  await page.goto('/administracion/parametros');
   await page
     .getByRole('row', { name: /Máximo de entregas por viaje/ })
     .getByRole('link', { name: /Ver/ })
@@ -219,10 +219,10 @@ test('admin edits a parameter globally and by region; the history records it', a
 
 test('manager reads parameters but cannot change them', async ({ page }) => {
   await signIn(page, USERS.manager);
-  await page.goto('/configuracion/parametros/planning.cutoff_time');
+  await page.goto('/administracion/parametros/planning.cutoff_time');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Guardar valor global' })).toHaveCount(0);
-  await page.goto('/configuracion/usuarios');
+  await page.goto('/administracion/usuarios');
   await expect(page).toHaveURL(/\/inicio\?aviso=sin-permiso$/);
 });
 
@@ -231,7 +231,7 @@ test('admin invites a user, edits roles and blocks access', async ({ page }, inf
   test.skip(process.env.E2E_FUNCTIONS === '0', 'Sin Edge Functions locales');
   const email = `invitado-${uid().toLowerCase()}@prueba.local`;
   await signIn(page, USERS.admin);
-  await page.goto('/configuracion/usuarios/invitar');
+  await page.goto('/administracion/usuarios/invitar');
   await page.getByLabel('Correo').fill(email);
   await page.getByLabel('Nombre completo').fill('Invitado E2E');
   await page.getByLabel('Consulta de empresa').check();
@@ -253,7 +253,7 @@ test('admin invites a user, edits roles and blocks access', async ({ page }, inf
   await page.getByRole('button', { name: 'Desactivar acceso' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Desactivar' }).click();
   await expect(page.getByRole('main').getByRole('status')).toContainText('Desactivamos el acceso.');
-  await page.goto('/configuracion/usuarios');
+  await page.goto('/administracion/usuarios');
   const row = page.getByRole('row', { name: new RegExp(email.replace('.', '\\.')) });
   await expect(row).toContainText('Desactivado');
   await expect(row).toContainText('Consulta de empresa');

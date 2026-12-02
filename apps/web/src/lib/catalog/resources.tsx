@@ -11,6 +11,7 @@ import { StatusBadge, type StatusTone } from '@/components/ui/status-badge';
 import { FLEET_EDITOR_ROLES, type AppRole } from '@/lib/auth/roles';
 import type { DbErrorResult } from '@/lib/catalog/db-errors';
 import type { FieldDef } from '@/lib/catalog/fields';
+import { ADMIN_PATH } from '@/lib/navigation';
 import { asText, isBlank } from '@/lib/catalog/values';
 
 export type Row = Record<string, unknown>;
@@ -42,7 +43,6 @@ export interface ListColumn {
 
 export interface ResourceDef {
   slug: string;
-  section: 'catalogos' | 'configuracion';
   /** Navigation entry whose roles may read this resource. */
   navId: string;
   table: CatalogTable;
@@ -220,7 +220,6 @@ const ADMIN: readonly AppRole[] = ['admin'];
 export const RESOURCES: readonly ResourceDef[] = [
   {
     slug: 'empresas',
-    section: 'configuracion',
     navId: 'empresas',
     table: 'organizations',
     singular: 'empresa',
@@ -291,7 +290,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'sitios',
-    section: 'catalogos',
     navId: 'sitios',
     table: 'sites',
     singular: 'sitio',
@@ -402,7 +400,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'tiempos-de-carga',
-    section: 'catalogos',
     navId: 'sitios',
     table: 'site_loading_times',
     singular: 'tiempo de carga',
@@ -451,7 +448,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'tipos-de-camion',
-    section: 'catalogos',
     navId: 'tipos-de-camion',
     table: 'vehicle_types',
     singular: 'tipo de camión',
@@ -549,7 +545,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'camiones',
-    section: 'catalogos',
     navId: 'camiones',
     table: 'vehicles',
     singular: 'camión',
@@ -646,7 +641,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'disponibilidad',
-    section: 'catalogos',
     navId: 'camiones',
     table: 'vehicle_availability',
     singular: 'periodo no disponible',
@@ -693,7 +687,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'costos',
-    section: 'catalogos',
     navId: 'costos',
     table: 'cost_profiles',
     singular: 'perfil de costo',
@@ -769,7 +762,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'choferes',
-    section: 'catalogos',
     navId: 'choferes',
     table: 'drivers',
     singular: 'chofer',
@@ -843,7 +835,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'ayudantes',
-    section: 'catalogos',
     navId: 'ayudantes',
     table: 'helpers',
     singular: 'ayudante',
@@ -901,7 +892,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'turnos',
-    section: 'catalogos',
     navId: 'turnos',
     table: 'shifts',
     singular: 'turno',
@@ -978,7 +968,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'productos',
-    section: 'catalogos',
     navId: 'productos',
     table: 'products',
     singular: 'producto',
@@ -1082,7 +1071,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'categorias',
-    section: 'catalogos',
     navId: 'categorias',
     table: 'product_categories',
     singular: 'categoría',
@@ -1127,7 +1115,6 @@ export const RESOURCES: readonly ResourceDef[] = [
   },
   {
     slug: 'compatibilidad',
-    section: 'catalogos',
     navId: 'compatibilidad',
     table: 'category_compatibility',
     singular: 'regla de compatibilidad',
@@ -1208,7 +1195,7 @@ export function resourceBySlug(slug: string): ResourceDef | undefined {
 }
 
 export function resourcePath(def: ResourceDef): string {
-  return `/${def.section}/${def.slug}`;
+  return `${ADMIN_PATH}/${def.slug}`;
 }
 
 function LocalDateTime({

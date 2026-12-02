@@ -43,12 +43,12 @@ export default async function UsersPage({
   return (
     <>
       <PageHeader
-        eyebrow="Administración"
+        eyebrow="Sistema"
         title="Usuarios"
         description="Acceso solo por invitación. Cada usuario puede tener varios roles."
         actions={
           <Button asChild>
-            <Link href="/configuracion/usuarios/invitar">
+            <Link href="/administracion/usuarios/invitar">
               <Icon icon={UserPlus} size={20} />
               Invitar usuario
             </Link>
@@ -96,7 +96,7 @@ export default async function UsersPage({
               </TD>
               <TD className="text-right">
                 <Link
-                  href={`/configuracion/usuarios/${p.id}`}
+                  href={`/administracion/usuarios/${p.id}`}
                   className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
                 >
                   Editar<span className="sr-only"> {p.full_name || p.email}</span>

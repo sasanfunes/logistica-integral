@@ -6,7 +6,7 @@ import {
   inviteUser,
   updateUserProfile,
   updateUserRoles,
-} from '@/app/(app)/configuracion/usuarios/actions';
+} from '@/app/(app)/administracion/usuarios/actions';
 import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';

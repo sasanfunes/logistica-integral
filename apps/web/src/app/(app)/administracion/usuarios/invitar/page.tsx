@@ -1,8 +1,5 @@
-import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type * as React from 'react';
-import { Icon } from '@/components/icon';
 import { InviteUserForm } from '@/components/users/user-forms';
 import { Card } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
@@ -25,15 +22,8 @@ export default async function InvitePage(): Promise<React.JSX.Element> {
     : { data: [] };
   return (
     <>
-      <Link
-        href="/configuracion/usuarios"
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-      >
-        <Icon icon={ArrowLeft} size={16} />
-        Usuarios
-      </Link>
       <PageHeader
-        eyebrow="Usuarios"
+        eyebrow="Sistema · Usuarios y permisos"
         title="Invitar usuario"
         description="Le enviaremos un correo para que cree su contraseña. No hay registro abierto: solo entran las personas invitadas."
       />

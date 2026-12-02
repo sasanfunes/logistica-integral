@@ -1,44 +1,56 @@
 import { describe, expect, it } from 'vitest';
-import { navForRoles, navItemForPath } from './navigation';
+import { adminItemsForRoles, homeForRoles, moduleFrameForPath, navItemForPath } from './navigation';
 
-const ids = (roles: Parameters<typeof navForRoles>[0]) =>
-  navForRoles(roles).flatMap((g) => g.items.map((i) => i.id));
+const adminIds = (roles: Parameters<typeof adminItemsForRoles>[0]) =>
+  adminItemsForRoles(roles).map((i) => i.id);
 
-describe('navigation by role', () => {
+describe('administration panel by role', () => {
   it('admin sees everything, including users', () => {
-    expect(ids(['admin'])).toContain('usuarios');
-    expect(ids(['admin'])).toContain('costos');
+    expect(adminIds(['admin'])).toContain('usuarios');
+    expect(adminIds(['admin'])).toContain('costos');
   });
 
   it('planner sees catalogs but not costs nor users', () => {
-    const planner = ids(['planner']);
+    const planner = adminIds(['planner']);
     expect(planner).toContain('camiones');
     expect(planner).not.toContain('costos');
     expect(planner).not.toContain('usuarios');
   });
 
-  it('company viewer sees only its sites, products and company', () => {
-    expect(ids(['company_viewer'])).toEqual([
-      'inicio',
-      'sitios',
-      'productos',
-      'categorias',
-      'empresas',
-    ]);
-  });
-
-  it('driver sees only the home page; a user without roles sees nothing', () => {
-    expect(ids(['driver'])).toEqual(['inicio']);
-    expect(ids([])).toEqual([]);
+  it('company viewer sees only its sites, products, categories and company', () => {
+    expect(adminIds(['company_viewer'])).toEqual(['sitios', 'productos', 'categorias', 'empresas']);
   });
 
   it('combines roles', () => {
-    expect(ids(['driver', 'logistics_manager'])).toContain('costos');
+    expect(adminIds(['driver', 'logistics_manager'])).toContain('costos');
+  });
+});
+
+describe('home modules', () => {
+  it('shows the administration panel to anyone with an administration screen', () => {
+    const ids = (roles: Parameters<typeof homeForRoles>[0]) =>
+      homeForRoles(roles).flatMap((g) => g.items.map((i) => i.id));
+    expect(ids(['planner'])).toEqual(['administracion']);
+    expect(ids(['company_viewer'])).toEqual(['administracion']);
+    expect(ids(['driver'])).toEqual([]);
+    expect(ids([])).toEqual([]);
+  });
+});
+
+describe('paths', () => {
+  it('finds the screen for nested pages', () => {
+    expect(navItemForPath('/administracion/camiones/nuevo')?.id).toBe('camiones');
+    expect(navItemForPath('/administracion')).toBeUndefined();
+    expect(navItemForPath('/otra')).toBeUndefined();
   });
 
-  it('finds the active entry for nested pages', () => {
-    expect(navItemForPath('/catalogos/camiones/nuevo')?.id).toBe('camiones');
-    expect(navItemForPath('/inicio')?.id).toBe('inicio');
-    expect(navItemForPath('/otra')).toBeUndefined();
+  it('module header goes one level up', () => {
+    expect(moduleFrameForPath('/inicio')).toBeNull();
+    expect(moduleFrameForPath('/administracion')?.backHref).toBe('/inicio');
+    expect(moduleFrameForPath('/administracion/camiones')?.backHref).toBe('/administracion');
+    expect(moduleFrameForPath('/administracion/camiones/abc')?.backHref).toBe(
+      '/administracion/camiones',
+    );
+    expect(moduleFrameForPath('/administracionx')).toBeNull();
   });
 });

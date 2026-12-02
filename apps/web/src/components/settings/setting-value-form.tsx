@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import type * as React from 'react';
-import { saveSetting } from '@/app/(app)/configuracion/parametros/actions';
+import { saveSetting } from '@/app/(app)/administracion/parametros/actions';
 import { Alert } from '@/components/ui/alert';
 import { Field } from '@/components/ui/field';
 import { Input, InputWithUnit } from '@/components/ui/input';

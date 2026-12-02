@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   // Always inlined (empty when unset) so code behind `if (process.env.NEXT_PUBLIC_SENTRY_DSN)`
   // is removed at build time and Sentry never reaches the bundles without a DSN.
   env: { NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN ?? '' },
+  // Screens moved into the administration panel (old links keep working).
+  redirects() {
+    return Promise.resolve([
+      { source: '/catalogos/:path*', destination: '/administracion/:path*', permanent: false },
+      { source: '/configuracion/:path*', destination: '/administracion/:path*', permanent: false },
+    ]);
+  },
   headers() {
     return Promise.resolve([{ source: '/:path*', headers: securityHeaders }]);
   },

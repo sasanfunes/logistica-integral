@@ -1,12 +1,9 @@
 import { z } from '@li/shared';
-import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type * as React from 'react';
-import { setUserActive } from '@/app/(app)/configuracion/usuarios/actions';
+import { setUserActive } from '@/app/(app)/administracion/usuarios/actions';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
-import { Icon } from '@/components/icon';
 import { UserProfileForm, UserRolesForm } from '@/components/users/user-forms';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -49,13 +46,6 @@ export default async function UserPage({
 
   return (
     <>
-      <Link
-        href="/configuracion/usuarios"
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-      >
-        <Icon icon={ArrowLeft} size={16} />
-        Usuarios
-      </Link>
       <PageHeader
         eyebrow={profile.email ?? 'Usuario'}
         title={profile.full_name || profile.email || 'Usuario'}

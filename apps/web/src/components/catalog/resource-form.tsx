@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type * as React from 'react';
 import { useActionState } from 'react';
-import { saveRecord } from '@/app/(app)/catalogos/actions';
+import { saveRecord } from '@/app/(app)/administracion/actions';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

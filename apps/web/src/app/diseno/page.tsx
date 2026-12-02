@@ -19,7 +19,8 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Select } from '@/components/ui/select';
 import { SegmentedTabs } from '@/components/ui/segmented-tabs';
 import { ModuleGrid } from '@/components/app-shell/module-grid';
-import { NAV_GROUPS } from '@/lib/navigation';
+import { AdminPanelGrid } from '@/components/app-shell/admin-panel-grid';
+import { ADMIN_GROUPS, HOME_GROUPS } from '@/lib/navigation';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { Timeline } from '@/components/ui/timeline';
@@ -200,7 +201,8 @@ export default function DesignSystemPage(): React.JSX.Element {
             { label: 'Indicadores', href: '/diseno?vista=indicadores' },
           ]}
         />
-        <ModuleGrid groups={NAV_GROUPS.filter((g) => g.label === 'Red y flota')} />
+        <ModuleGrid groups={HOME_GROUPS} />
+        <AdminPanelGrid items={ADMIN_GROUPS.find((g) => g.label === 'Flota')?.items ?? []} />
       </Block>
 
       <Block title="Formularios y tablas (H1)">

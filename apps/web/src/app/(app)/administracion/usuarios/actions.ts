@@ -93,8 +93,8 @@ export async function inviteUser(_prev: FormState, formData: FormData): Promise<
   if (!result.ok) return { error: result.message, values };
   redirect(
     result.userId
-      ? `/configuracion/usuarios/${result.userId}?aviso=invitado`
-      : '/configuracion/usuarios?aviso=invitado',
+      ? `/administracion/usuarios/${result.userId}?aviso=invitado`
+      : '/administracion/usuarios?aviso=invitado',
   );
 }
 
@@ -156,7 +156,7 @@ export async function updateUserProfile(_prev: FormState, formData: FormData): P
         });
     if (ins.error) return { error: dbErrorMessage(ins.error).message, values };
   }
-  redirect(`/configuracion/usuarios/${id}?aviso=guardado`);
+  redirect(`/administracion/usuarios/${id}?aviso=guardado`);
 }
 
 const rolesSchema = z.object({ id: z.uuid(), roles: z.array(z.enum(ASSIGNABLE)) });
@@ -199,24 +199,24 @@ export async function updateUserRoles(_prev: FormState, formData: FormData): Pro
       .single();
     if (error) return { error: dbErrorMessage(error).message };
   }
-  redirect(`/configuracion/usuarios/${id}?aviso=guardado`);
+  redirect(`/administracion/usuarios/${id}?aviso=guardado`);
 }
 
 /** Blocks or restores sign-in (Auth ban + profile flag) through the admin-users function. */
 export async function setUserActive(formData: FormData): Promise<void> {
   const id = z.uuid().safeParse(formData.get('id'));
   const active = formData.get('active') === 'true';
-  if (!id.success) redirect('/configuracion/usuarios');
+  if (!id.success) redirect('/administracion/usuarios');
   const ctx = await adminContext();
-  if ('error' in ctx) redirect(`/configuracion/usuarios/${id.data}?aviso=sin-permiso`);
+  if ('error' in ctx) redirect(`/administracion/usuarios/${id.data}?aviso=sin-permiso`);
   if (!active && id.data === ctx.userId)
-    redirect(`/configuracion/usuarios/${id.data}?aviso=no-a-ti-mismo`);
+    redirect(`/administracion/usuarios/${id.data}?aviso=no-a-ti-mismo`);
   const result = await callAdminUsers(ctx.supabase, {
     action: 'set_active',
     userId: id.data,
     active,
   });
   redirect(
-    `/configuracion/usuarios/${id.data}?aviso=${result.ok ? (active ? 'reactivado' : 'desactivado') : 'no-se-pudo'}`,
+    `/administracion/usuarios/${id.data}?aviso=${result.ok ? (active ? 'reactivado' : 'desactivado') : 'no-se-pudo'}`,
   );
 }

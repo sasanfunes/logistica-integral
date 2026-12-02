@@ -17,11 +17,5 @@ export default async function Page({
   params: Params;
   searchParams: SearchParams;
 }): Promise<React.JSX.Element> {
-  return (
-    <ResourceEditPage
-      section="configuracion"
-      slug={(await params).recurso}
-      searchParams={searchParams}
-    />
-  );
+  return <ResourceEditPage slug={(await params).recurso} searchParams={searchParams} />;
 }

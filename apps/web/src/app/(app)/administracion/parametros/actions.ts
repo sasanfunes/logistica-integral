@@ -108,15 +108,15 @@ export async function saveSetting(_prev: FormState, formData: FormData): Promise
       error: dbErrorMessage(error).message,
       values: { ...values, target: target.data, notes: notes ?? '' },
     };
-  redirect(`/configuracion/parametros/${encodeURIComponent(key)}?aviso=guardado`);
+  redirect(`/administracion/parametros/${encodeURIComponent(key)}?aviso=guardado`);
 }
 
 /** Removes an override: the value is inherited again from the next level up. */
 export async function deleteSettingOverride(formData: FormData): Promise<void> {
   const key = text(formData, 'key');
   const id = z.uuid().safeParse(text(formData, 'id'));
-  if (!KEY.test(key) || !id.success) redirect('/configuracion/parametros');
-  const back = `/configuracion/parametros/${encodeURIComponent(key)}`;
+  if (!KEY.test(key) || !id.success) redirect('/administracion/parametros');
+  const back = `/administracion/parametros/${encodeURIComponent(key)}`;
   const user = await getCurrentUser();
   const supabase = await createClient();
   if (!user?.isActive || !supabase) redirect('/acceso');

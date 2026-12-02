@@ -1,12 +1,9 @@
 import { formatLocalDateTime } from '@li/shared';
-import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type * as React from 'react';
-import { deleteSettingOverride } from '@/app/(app)/configuracion/parametros/actions';
+import { deleteSettingOverride } from '@/app/(app)/administracion/parametros/actions';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
-import { Icon } from '@/components/icon';
 import { SettingValueForm } from '@/components/settings/setting-value-form';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
@@ -134,13 +131,6 @@ export default async function SettingPage({
 
   return (
     <>
-      <Link
-        href="/configuracion/parametros"
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-      >
-        <Icon icon={ArrowLeft} size={16} />
-        Parámetros
-      </Link>
       <PageHeader
         eyebrow={CATEGORY_LABELS[def.category] ?? def.category}
         title={def.label_es}

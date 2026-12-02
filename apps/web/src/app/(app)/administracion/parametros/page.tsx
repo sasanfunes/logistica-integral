@@ -47,7 +47,7 @@ export default async function SettingsPage({
   return (
     <>
       <PageHeader
-        eyebrow="Administración"
+        eyebrow="Sistema"
         title="Parámetros"
         description="Valores que usa la planeación. Cada uno tiene un valor global y puede tener excepciones por país, región o empresa (gana la más específica: empresa › región › país › global)."
       />
@@ -86,7 +86,7 @@ export default async function SettingsPage({
                     <TD>{overrides.get(d.key) ?? 0}</TD>
                     <TD className="text-right">
                       <Link
-                        href={`/configuracion/parametros/${encodeURIComponent(d.key)}`}
+                        href={`/administracion/parametros/${encodeURIComponent(d.key)}`}
                         className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
                       >
                         Ver<span className="sr-only"> {d.label_es}</span>

@@ -3,8 +3,8 @@ import { HOME_PATH, isPublicPath, safeNextPath, signInPathFor } from './paths';
 
 describe('safeNextPath', () => {
   it('keeps same-site paths with query and hash', () => {
-    expect(safeNextPath('/catalogos/camiones?pagina=2#lista')).toBe(
-      '/catalogos/camiones?pagina=2#lista',
+    expect(safeNextPath('/administracion/camiones?pagina=2#lista')).toBe(
+      '/administracion/camiones?pagina=2#lista',
     );
   });
 
@@ -36,15 +36,15 @@ describe('isPublicPath', () => {
     expect(isPublicPath('/pwa-icon/192')).toBe(true);
     expect(isPublicPath('/inicio')).toBe(false);
     expect(isPublicPath('/acceso/nueva-contrasena')).toBe(false);
-    expect(isPublicPath('/catalogos/sitios')).toBe(false);
+    expect(isPublicPath('/administracion/sitios')).toBe(false);
     expect(isPublicPath('/accesox')).toBe(false);
   });
 });
 
 describe('signInPathFor', () => {
   it('remembers where the user was going', () => {
-    expect(signInPathFor('/catalogos/sitios?q=a')).toBe(
-      '/acceso?siguiente=%2Fcatalogos%2Fsitios%3Fq%3Da',
+    expect(signInPathFor('/administracion/sitios?q=a')).toBe(
+      '/acceso?siguiente=%2Fadministracion%2Fsitios%3Fq%3Da',
     );
     expect(signInPathFor('/inicio')).toBe('/acceso');
     expect(signInPathFor('//evil.example')).toBe('/acceso');

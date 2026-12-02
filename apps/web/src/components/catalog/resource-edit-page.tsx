@@ -1,11 +1,8 @@
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type * as React from 'react';
-import { removeRecord } from '@/app/(app)/catalogos/actions';
+import { removeRecord } from '@/app/(app)/administracion/actions';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
 import { ResourceForm } from '@/components/catalog/resource-form';
-import { Icon } from '@/components/icon';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PageHeader } from '@/components/ui/page-header';
@@ -22,24 +19,22 @@ import {
 } from '@/lib/catalog/data';
 import { rowToDefaults } from '@/lib/catalog/fields';
 import { resourceBySlug, resourcePath, type ResourceDef, type Row } from '@/lib/catalog/resources';
-import { navItem } from '@/lib/navigation';
+import { areaOf, navItem } from '@/lib/navigation';
 import { createClient, type AppSupabaseClient } from '@/lib/supabase/server';
 import { asText } from '@/lib/catalog/values';
 
 export async function ResourceEditPage({
-  section,
   slug,
   id,
   searchParams,
 }: {
-  section: 'catalogos' | 'configuracion';
   slug: string;
   /** Undefined: new record. */
   id?: string;
   searchParams: SearchParams;
 }): Promise<React.JSX.Element> {
   const def = resourceBySlug(slug);
-  if (!def || def.section !== section || def.parent) notFound();
+  if (!def || def.parent) notFound();
   const user = await requireRoles(navItem(def.navId).roles);
   const canWrite = hasAnyRole(user.roles, def.writeRoles);
   if (!id && !canWrite) notFound();
@@ -61,15 +56,8 @@ export async function ResourceEditPage({
 
   return (
     <>
-      <Link
-        href={base}
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-      >
-        <Icon icon={ArrowLeft} size={16} />
-        {def.plural}
-      </Link>
       <PageHeader
-        eyebrow={row ? (archived ? `${def.singular} · archivado` : def.singular) : def.plural}
+        eyebrow={`${areaOf(def.navId) ?? def.plural} · ${def.plural}${archived ? ' · archivado' : ''}`}
         title={title}
         description={row ? undefined : def.description}
         actions={

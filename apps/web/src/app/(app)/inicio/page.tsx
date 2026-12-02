@@ -5,7 +5,7 @@ import { Alert } from '@/components/ui/alert';
 import { SegmentedTabs } from '@/components/ui/segmented-tabs';
 import { hasAnyRole, STAFF_ROLES } from '@/lib/auth/roles';
 import { requireUser } from '@/lib/auth/session';
-import { navForRoles } from '@/lib/navigation';
+import { homeForRoles } from '@/lib/navigation';
 
 export const metadata: Metadata = { title: 'Módulos' };
 
@@ -20,9 +20,7 @@ export default async function HomePage({
 }): Promise<React.JSX.Element> {
   const user = await requireUser();
   const notice = firstParam((await searchParams).aviso);
-  const groups = navForRoles(user.roles)
-    .map((g) => ({ ...g, items: g.items.filter((i) => i.id !== 'inicio') }))
-    .filter((g) => g.items.length > 0);
+  const groups = homeForRoles(user.roles);
 
   return (
     <>
