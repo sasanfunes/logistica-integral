@@ -14,7 +14,9 @@ export type OptionSource =
   | 'cost_profiles'
   | 'drivers'
   | 'product_categories'
-  | 'profiles';
+  | 'profiles'
+  /** Grouped by department. */
+  | 'municipalities';
 
 /**
  * Form inputs. Everything here is serializable (sent to the client form), so patterns are
@@ -76,6 +78,32 @@ export const WEEKDAYS: readonly SelectOption[] = [
   { value: '6', label: 'Sáb' },
   { value: '7', label: 'Dom' },
 ];
+
+/**
+ * Short list of ISO weekdays for tables: runs of three or more collapse into a range
+ * («Lun–Sáb»), the rest are listed («Lun, Mié, Vie»); all seven read «Todos los días».
+ */
+export function formatWeekdays(days: readonly (number | string)[]): string {
+  const sorted = [...new Set(days.map(Number))]
+    .filter((d) => Number.isInteger(d) && d >= 1 && d <= 7)
+    .sort((a, b) => a - b);
+  if (sorted.length === 0) return '—';
+  if (sorted.length === 7) return 'Todos los días';
+  const name = (d: number): string => WEEKDAYS[d - 1]?.label ?? '';
+  const runs: number[][] = [];
+  for (const d of sorted) {
+    const run = runs.at(-1);
+    if (run && run.at(-1) === d - 1) run.push(d);
+    else runs.push([d]);
+  }
+  return runs
+    .map((run) =>
+      run.length >= 3
+        ? `${name(run[0] ?? 0)}–${name(run.at(-1) ?? 0)}`
+        : run.map((d) => name(d)).join(', '),
+    )
+    .join(', ');
+}
 
 export const REQUIRED_MESSAGE = 'Este dato es obligatorio.';
 

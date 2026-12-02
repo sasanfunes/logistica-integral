@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSchema, rawValues, rowToDefaults, type FieldDef } from './fields';
+import { buildSchema, formatWeekdays, rawValues, rowToDefaults, type FieldDef } from './fields';
 import { RESOURCES } from './resources';
 
 const ctx = { timeZone: 'America/Tegucigalpa' }; // fixture; the app reads countries.time_zone
@@ -160,5 +160,22 @@ describe('resource registry', () => {
         expect(r.select, `${r.slug}.${f.name}`).toMatch(new RegExp(`\\b${column}\\b`));
       }
     }
+  });
+});
+
+describe('formatWeekdays', () => {
+  it('collapses runs of three or more days into a range', () => {
+    expect(formatWeekdays([1, 2, 3, 4, 5, 6])).toBe('Lun–Sáb');
+    expect(formatWeekdays([1, 2, 3, 4, 5])).toBe('Lun–Vie');
+  });
+  it('lists short runs and loose days', () => {
+    expect(formatWeekdays([1, 3, 5])).toBe('Lun, Mié, Vie');
+    expect(formatWeekdays([6, 7])).toBe('Sáb, Dom');
+    expect(formatWeekdays([1, 2, 3, 6])).toBe('Lun–Mié, Sáb');
+  });
+  it('reads every day and no day plainly, ignoring order, repeats and bad values', () => {
+    expect(formatWeekdays([7, 6, 5, 4, 3, 2, 1])).toBe('Todos los días');
+    expect(formatWeekdays([])).toBe('—');
+    expect(formatWeekdays(['2', '1', '1', 9, '3'])).toBe('Lun–Mié');
   });
 });

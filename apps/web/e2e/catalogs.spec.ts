@@ -58,6 +58,30 @@ test('manager creates a truck type and a truck, edits, archives and restores it'
     'En mantenimiento',
   );
 
+  // The trash icon of the row archives it (after confirming); it can be recovered.
+  await page
+    .getByRole('row', { name: new RegExp(plate) })
+    .getByRole('button', { name: new RegExp(`^Eliminar ${plate}`) })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('lo recuperas en «Ver archivados»');
+  await dialog.getByRole('button', { name: 'Eliminar' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\?aviso=archivado$/);
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Archivamos el registro.');
+  await expect(page.getByRole('row', { name: new RegExp(plate) })).toHaveCount(0);
+
+  // Archived rows open read-only (eye) and the record page restores them.
+  await page.getByRole('link', { name: 'Ver archivados' }).click();
+  await page
+    .getByRole('row', { name: new RegExp(plate) })
+    .getByRole('link', { name: /^Ver/ })
+    .click();
+  await expect(page.getByLabel('Placa')).toBeDisabled();
+  await page.getByRole('button', { name: 'Restaurar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Restaurar' }).click();
+  await expect(page.getByRole('row', { name: new RegExp(plate) })).toBeVisible();
+
+  // And the record page archives too.
   await page
     .getByRole('row', { name: new RegExp(plate) })
     .getByRole('link', { name: /Editar/ })
@@ -65,17 +89,6 @@ test('manager creates a truck type and a truck, edits, archives and restores it'
   await page.getByRole('button', { name: 'Archivar' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Archivar' }).click();
   await expect(page.getByRole('main').getByRole('status')).toContainText('Archivamos el registro.');
-  await expect(page.getByRole('row', { name: new RegExp(plate) })).toHaveCount(0);
-
-  await page.getByRole('link', { name: 'Ver archivados' }).click();
-  await page
-    .getByRole('row', { name: new RegExp(plate) })
-    .getByRole('link', { name: /Editar/ })
-    .click();
-  await expect(page.getByLabel('Placa')).toBeDisabled();
-  await page.getByRole('button', { name: 'Restaurar' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Restaurar' }).click();
-  await expect(page.getByRole('row', { name: new RegExp(plate) })).toBeVisible();
 });
 
 test('validation and database rules are explained in Spanish', async ({ page }, info) => {
@@ -102,6 +115,7 @@ test('validation and database rules are explained in Spanish', async ({ page }, 
   await page.getByLabel('Código').fill(`FUERA-${uid()}`);
   await page.getByLabel('Nombre', { exact: true }).fill('Sitio fuera de región');
   await selectByLabel(page, 'Tipo de sitio', 'Patio');
+  await selectByLabel(page, 'Municipio', 'Distrito Central');
   await page.getByLabel('Latitud').fill('14.0723');
   await page.getByLabel('Longitud').fill('-87.1921');
   await page.getByRole('button', { name: 'Crear sitio' }).click();
@@ -130,15 +144,53 @@ test('unavailability periods are entered in local time on the truck page', async
     .locator('section#disponibilidad')
     .getByRole('row', { name: /20 dic 2026 · 07:30/ });
   await expect(row).toContainText('21 dic 2026 · 17:00');
-  await row.getByRole('button', { name: 'Quitar' }).click();
+  await row.getByRole('button', { name: /^Quitar/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Quitar' }).click();
   await expect(page.getByRole('main').getByRole('status')).toContainText('Eliminamos el registro.');
+});
+
+test('sites list: name with code and type, municipality and loading days; grouped municipalities', async ({
+  page,
+}) => {
+  await signIn(page, USERS.manager);
+  await page.goto('/administracion/sitios');
+  const table = page.getByRole('table', { name: 'Sitios' });
+  await expect(table.locator('thead th')).toHaveText([
+    'Sitio',
+    'Empresa',
+    'Municipio, departamento',
+    'Horario de carga',
+    'Estado',
+    'Acciones',
+  ]);
+  const row = table.getByRole('row', { name: /ODS-CHO/ });
+  await expect(row.locator('td').first()).toHaveText(
+    /Fábrica Odessa \(Choloma\)\s*ODS-CHO · Fábrica/,
+  );
+  await expect(row).toContainText('Choloma, Cortés');
+  await expect(row).toContainText('07:00–17:00');
+  await expect(row).toContainText('Lun–Sáb');
+  await expect(row.getByRole('link', { name: /^Editar ODS-CHO/ })).toBeVisible();
+  await expect(row.getByRole('button', { name: /^Eliminar ODS-CHO/ })).toBeVisible();
+
+  // Cancelling the confirmation changes nothing.
+  await row.getByRole('button', { name: /^Eliminar ODS-CHO/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(row).toBeVisible();
+
+  await row.getByRole('link', { name: /^Editar ODS-CHO/ }).click();
+  const municipality = page.getByRole('combobox', { name: /^Municipio/ });
+  await expect(municipality.locator('option:checked')).toHaveText('Choloma');
+  await expect(municipality.locator('optgroup')).toHaveCount(18);
+  await expect(municipality.locator('optgroup[label="Cortés"] option')).toHaveCount(12);
 });
 
 test('planner reads catalogs but cannot edit them nor open costs', async ({ page }) => {
   await signIn(page, USERS.planner);
   await page.goto('/administracion/camiones');
   await expect(page.getByRole('link', { name: 'Nuevo camión' })).toHaveCount(0);
+  await expect(page.locator('tbody').getByRole('button', { name: /^Eliminar/ })).toHaveCount(0);
   await page.locator('tbody').getByRole('link', { name: /^Ver/ }).first().click();
   await expect(page.getByLabel('Placa')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0);
@@ -179,7 +231,7 @@ test('admin edits a parameter globally and by region; the history records it', a
   await page.goto('/administracion/parametros');
   await page
     .getByRole('row', { name: /Máximo de entregas por viaje/ })
-    .getByRole('link', { name: /Ver/ })
+    .getByRole('link', { name: /^Editar/ })
     .click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -209,7 +261,7 @@ test('admin edits a parameter globally and by region; the history records it', a
   );
 
   // Clean up: back to the default value and no override.
-  await overrideRow.getByRole('button', { name: 'Quitar' }).click();
+  await overrideRow.getByRole('button', { name: /^Quitar/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Quitar' }).click();
   await expect(page.getByRole('main').getByRole('status')).toContainText('Eliminamos el registro.');
   await global.getByLabel('Valor').fill('4');

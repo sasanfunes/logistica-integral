@@ -8,9 +8,10 @@ import {
 import type * as React from 'react';
 import { Chip } from '@/components/ui/chip';
 import { StatusBadge, type StatusTone } from '@/components/ui/status-badge';
+import { CellStack } from '@/components/ui/table';
 import { FLEET_EDITOR_ROLES, type AppRole } from '@/lib/auth/roles';
 import type { DbErrorResult } from '@/lib/catalog/db-errors';
-import type { FieldDef } from '@/lib/catalog/fields';
+import { formatWeekdays, type FieldDef } from '@/lib/catalog/fields';
 import { ADMIN_PATH } from '@/lib/navigation';
 import { asText, isBlank } from '@/lib/catalog/values';
 
@@ -39,6 +40,8 @@ export interface ListColumn {
   header: string;
   cell: (row: Row, ctx: ListContext) => React.ReactNode;
   className?: string;
+  /** Numbers and amounts align right. */
+  align?: 'right';
 }
 
 export interface ResourceDef {
@@ -87,6 +90,16 @@ function rel(row: Row, relation: string, column: string): string | undefined {
 function text(row: Row, column: string): string {
   const v = row[column];
   return isBlank(v) || v === '' ? '—' : asText(v);
+}
+
+/** «Choloma, Cortés» from municipalities(name, departments(name)). */
+function municipalityLabel(row: Row): string {
+  const value = row.municipalities as Row | Row[] | null | undefined;
+  const municipality = Array.isArray(value) ? value[0] : value;
+  const name = rel(row, 'municipalities', 'name');
+  const department = municipality ? rel(municipality, 'departments', 'name') : undefined;
+  if (!name) return '—';
+  return department ? `${name}, ${department}` : name;
 }
 
 function orgName(row: Row, relation = 'organizations'): string {
@@ -298,23 +311,34 @@ export const RESOURCES: readonly ResourceDef[] = [
     description:
       'Fábricas, sucursales, CEDIS y patios donde se carga. La región se asigna sola según la ubicación.',
     select:
-      'id, code, name, kind, organization_id, region_id, address, lat, lng, has_forklift, loading_days, loading_start, loading_end, is_active, notes, archived_at, organizations(trade_name, legal_name), regions(name)',
-    orderBy: 'code',
+      'id, code, name, kind, organization_id, region_id, municipality_id, address, lat, lng, has_forklift, loading_days, loading_start, loading_end, is_active, notes, archived_at, organizations(trade_name, legal_name), regions(name), municipalities(name, departments(name))',
+    orderBy: 'name',
     searchColumns: ['code', 'name', 'address'],
-    searchPlaceholder: 'Buscar por código, nombre o dirección',
+    searchPlaceholder: 'Buscar por nombre, código, empresa o municipio',
     columns: [
-      { header: 'Código', cell: (r) => <span className={mono}>{text(r, 'code')}</span> },
-      { header: 'Nombre', cell: (r) => <b>{text(r, 'name')}</b> },
-      { header: 'Tipo', cell: (r) => optionLabel(SITE_KINDS, r.kind) },
+      {
+        header: 'Sitio',
+        cell: (r) => (
+          <CellStack
+            primary={text(r, 'name')}
+            secondary={`${text(r, 'code')} · ${optionLabel(SITE_KINDS, r.kind)}`}
+          />
+        ),
+      },
       { header: 'Empresa', cell: (r) => orgName(r) },
-      { header: 'Región', cell: (r) => rel(r, 'regions', 'name') ?? '—' },
-      { header: 'Montacargas', cell: (r) => (r.has_forklift ? 'Sí' : 'No') },
+      { header: 'Municipio, departamento', cell: (r) => municipalityLabel(r) },
       {
         header: 'Horario de carga',
         cell: (r) => (
-          <span className={mono}>
-            {asText(r.loading_start).slice(0, 5)}–{asText(r.loading_end).slice(0, 5)}
-          </span>
+          <CellStack
+            strong={false}
+            primary={
+              <span className={mono}>
+                {asText(r.loading_start).slice(0, 5)}–{asText(r.loading_end).slice(0, 5)}
+              </span>
+            }
+            secondary={formatWeekdays(Array.isArray(r.loading_days) ? r.loading_days : [])}
+          />
         ),
       },
       { header: 'Estado', cell: (r) => activeBadge(r) },
@@ -344,6 +368,13 @@ export const RESOURCES: readonly ResourceDef[] = [
         label: 'Empresa',
         hint: 'Empresa del grupo dueña del sitio. Vacío si es del operador.',
         input: { kind: 'reference', source: 'organizations', emptyLabel: 'Sin empresa (operador)' },
+      },
+      {
+        name: 'municipality_id',
+        label: 'Municipio',
+        required: true,
+        hint: 'El departamento sale del municipio.',
+        input: { kind: 'reference', source: 'municipalities' },
       },
       {
         name: 'point',
@@ -415,7 +446,11 @@ export const RESOURCES: readonly ResourceDef[] = [
         header: 'Tipo de camión',
         cell: (r) => rel(r, 'vehicle_types', 'name') ?? 'Todos los tipos',
       },
-      { header: 'Tiempo de carga', cell: (r) => formatDuration(Number(r.loading_time_s)) },
+      {
+        header: 'Tiempo de carga',
+        cell: (r) => formatDuration(Number(r.loading_time_s)),
+        align: 'right',
+      },
       { header: 'Notas', cell: (r) => text(r, 'notes') },
     ],
     fields: [
@@ -462,13 +497,14 @@ export const RESOURCES: readonly ResourceDef[] = [
     columns: [
       { header: 'Nombre', cell: (r) => <b>{text(r, 'name')}</b> },
       { header: 'Carrocería', cell: (r) => <Chip>{text(r, 'body_type')}</Chip> },
-      { header: 'Carga útil', cell: (r) => weight(r, 'payload_kg') },
+      { header: 'Carga útil', cell: (r) => weight(r, 'payload_kg'), align: 'right' },
       {
         header: 'Volumen útil',
+        align: 'right',
         cell: (r) =>
           `${Number(r.volume_m3).toLocaleString('es-HN', { maximumFractionDigits: 2 })} m³`,
       },
-      { header: 'Peso bruto', cell: (r) => weight(r, 'gross_weight_kg') },
+      { header: 'Peso bruto', cell: (r) => weight(r, 'gross_weight_kg'), align: 'right' },
       {
         header: 'Largo × ancho × alto',
         cell: (r) => (
@@ -477,7 +513,7 @@ export const RESOURCES: readonly ResourceDef[] = [
           </span>
         ),
       },
-      { header: 'Ejes', cell: (r) => text(r, 'axle_count') },
+      { header: 'Ejes', cell: (r) => text(r, 'axle_count'), align: 'right' },
       { header: 'Estado', cell: (r) => activeBadge(r) },
     ],
     fields: [
@@ -701,9 +737,9 @@ export const RESOURCES: readonly ResourceDef[] = [
     columns: [
       { header: 'Nombre', cell: (r) => <b>{text(r, 'name')}</b> },
       { header: 'Tipo de camión', cell: (r) => rel(r, 'vehicle_types', 'name') ?? 'Cualquiera' },
-      { header: 'Fijo por día', cell: (r) => money(r, 'fixed_per_day') },
-      { header: 'Por km', cell: (r) => money(r, 'per_km') },
-      { header: 'Por hora', cell: (r) => money(r, 'per_hour') },
+      { header: 'Fijo por día', cell: (r) => money(r, 'fixed_per_day'), align: 'right' },
+      { header: 'Por km', cell: (r) => money(r, 'per_km'), align: 'right' },
+      { header: 'Por hora', cell: (r) => money(r, 'per_hour'), align: 'right' },
       {
         header: 'Vigencia',
         cell: (r) => (
@@ -988,9 +1024,10 @@ export const RESOURCES: readonly ResourceDef[] = [
         header: 'Categoría',
         cell: (r) => <Chip>{rel(r, 'product_categories', 'name') ?? '—'}</Chip>,
       },
-      { header: 'Peso por unidad', cell: (r) => weight(r, 'unit_weight_kg') },
+      { header: 'Peso por unidad', cell: (r) => weight(r, 'unit_weight_kg'), align: 'right' },
       {
         header: 'Volumen por unidad',
+        align: 'right',
         cell: (r) =>
           `${Number(r.unit_volume_m3).toLocaleString('es-HN', { maximumFractionDigits: 5 })} m³`,
       },

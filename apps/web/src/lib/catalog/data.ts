@@ -131,6 +131,8 @@ interface SourceSpec {
   select: string;
   order: string;
   label: (row: Row) => string;
+  /** Heading the option is listed under; options are then sorted by heading and label. */
+  group?: (row: Row) => string;
   /** Extra equality / membership filters. */
   eq?: Readonly<Record<string, string | boolean>>;
   in?: Readonly<Record<string, readonly string[]>>;
@@ -212,6 +214,17 @@ const SOURCES: Record<OptionSource, SourceSpec> = {
     label: (r) => s(r, 'name'),
     archivable: true,
   },
+  municipalities: {
+    table: 'municipalities',
+    select: 'id, name, departments(name)',
+    order: 'name',
+    label: (r) => s(r, 'name'),
+    group: (r) => {
+      const d = r.departments as Row | Row[] | null | undefined;
+      return s((Array.isArray(d) ? d[0] : d) ?? {}, 'name');
+    },
+    archivable: true,
+  },
   profiles: {
     table: 'profiles',
     select: 'id, full_name, email',
@@ -240,6 +253,7 @@ export async function fetchOptionRows(
     sources.map(async (source) => {
       const spec = SOURCES[source];
       const columns = spec.archivable ? `${spec.select}, archived_at` : spec.select;
+      // 500 covers every list today (298 municipalities is the largest).
       let q = db.from(spec.table).select(columns).order(spec.order).limit(500);
       for (const [column, v] of Object.entries(spec.eq ?? {})) q = q.eq(column, v);
       for (const [column, v] of Object.entries(spec.in ?? {})) q = q.in(column, [...v]);
@@ -264,9 +278,20 @@ export function toOptions(
     if (field.input.kind !== 'reference') continue;
     const spec = SOURCES[field.input.source];
     const keep = current?.[field.name];
-    out[field.name] = (rows[field.input.source] ?? [])
+    const list = (rows[field.input.source] ?? [])
       .filter((r) => !r.archived_at || r.id === keep)
-      .map((r) => ({ value: asText(r.id), label: spec.label(r) }));
+      .map((r): SelectOption => {
+        const option: SelectOption = { value: asText(r.id), label: spec.label(r) };
+        if (spec.group) option.group = spec.group(r);
+        return option;
+      });
+    if (spec.group)
+      list.sort(
+        (a, b) =>
+          (a.group ?? '').localeCompare(b.group ?? '', 'es') ||
+          a.label.localeCompare(b.label, 'es'),
+      );
+    out[field.name] = list;
   }
   return out;
 }
