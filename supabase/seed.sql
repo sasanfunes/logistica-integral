@@ -5,10 +5,8 @@
 -- Fixed UUIDs (prefix 00000000-0000-4000-8000-) make local demos reproducible.
 -- =============================================================================
 
-insert into public.countries
-  (id, iso_code, name, currency_code, time_zone, default_tax_rate_pct, is_active)
-values
-  ('00000000-0000-4000-8000-000000000001', 'HN', 'Honduras', 'HNL', 'America/Tegucigalpa', 15.00, true);
+-- Honduras (id ...0001), its departments and municipalities come from the migrations
+-- (20261202200016_geographic_divisions): they are real reference data, not test data.
 
 insert into public.regions (id, country_id, code, name, boundary, notes)
 values
@@ -63,6 +61,15 @@ values
    extensions.st_geogfromtext('SRID=4326;POINT(-87.985 15.53)'), false, '07:00', '17:00', true, 'Ubicación aproximada — dato de prueba.'),
   ('00000000-0000-4000-8000-000000000303', null, 'cedis', 'CEDIS-BAR', 'CEDIS Baracoa',
    extensions.st_geogfromtext('SRID=4326;POINT(-87.86 15.76)'), true, '07:00', '17:00', false, 'Aún no habilitado. Ubicación aproximada — dato de prueba.');
+
+update public.sites s
+   set municipality_id = m.id
+  from (values ('ODS-CHO', 'HN-CR', 'Choloma'),
+               ('CNV-SPS', 'HN-CR', 'San Pedro Sula'),
+               ('CEDIS-BAR', 'HN-CR', 'Puerto Cortés')) as v(site_code, department_code, municipality)
+  join public.departments d on d.code = v.department_code
+  join public.municipalities m on m.department_id = d.id and m.name = v.municipality
+ where s.code = v.site_code;
 
 insert into public.vehicle_types (id, name, body_type, payload_kg, volume_m3, bed_length_m, bed_width_m, max_load_height_m,
                                   overall_length_m, width_m, height_m, gross_weight_kg, axle_count, notes)

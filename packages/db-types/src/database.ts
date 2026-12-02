@@ -267,6 +267,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      departments: {
+        Row: {
+          archived_at: string | null;
+          code: string;
+          country_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          code: string;
+          country_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          code?: string;
+          country_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'departments_country_id_fkey';
+            columns: ['country_id'];
+            isOneToOne: false;
+            referencedRelation: 'countries';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       drivers: {
         Row: {
           archived_at: string | null;
@@ -408,6 +450,45 @@ export type Database = {
             columns: ['region_id'];
             isOneToOne: false;
             referencedRelation: 'regions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      municipalities: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          department_id: string;
+          id: string;
+          name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          department_id: string;
+          id?: string;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          department_id?: string;
+          id?: string;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'municipalities_department_id_fkey';
+            columns: ['department_id'];
+            isOneToOne: false;
+            referencedRelation: 'departments';
             referencedColumns: ['id'];
           },
         ];
@@ -937,6 +1018,7 @@ export type Database = {
           loading_days: number[];
           loading_end: string;
           loading_start: string;
+          municipality_id: string | null;
           name: string;
           notes: string | null;
           organization_id: string | null;
@@ -960,6 +1042,7 @@ export type Database = {
           loading_days?: number[];
           loading_end: string;
           loading_start: string;
+          municipality_id?: string | null;
           name: string;
           notes?: string | null;
           organization_id?: string | null;
@@ -982,6 +1065,7 @@ export type Database = {
           loading_days?: number[];
           loading_end?: string;
           loading_start?: string;
+          municipality_id?: string | null;
           name?: string;
           notes?: string | null;
           organization_id?: string | null;
@@ -990,6 +1074,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'sites_municipality_id_fkey';
+            columns: ['municipality_id'];
+            isOneToOne: false;
+            referencedRelation: 'municipalities';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'sites_organization_id_fkey';
             columns: ['organization_id'];
