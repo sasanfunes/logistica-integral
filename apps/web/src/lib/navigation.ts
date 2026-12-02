@@ -22,6 +22,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** One line under the title on the module cards. */
+  description: string;
   /** Who sees the entry (RLS enforces the same rules on the data). */
   roles: readonly AppRole[];
 }
@@ -44,7 +46,16 @@ const STAFF_AND_VIEWERS: readonly AppRole[] = [...STAFF_ROLES, 'company_viewer']
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'General',
-    items: [{ id: 'inicio', label: 'Inicio', href: '/inicio', icon: LayoutGrid, roles: EVERYONE }],
+    items: [
+      {
+        id: 'inicio',
+        label: 'Inicio',
+        href: '/inicio',
+        icon: LayoutGrid,
+        description: 'Módulos disponibles para tu rol.',
+        roles: EVERYONE,
+      },
+    ],
   },
   {
     label: 'Red y flota',
@@ -54,6 +65,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Sitios',
         href: '/catalogos/sitios',
         icon: MapPin,
+        description: 'Fábricas, sucursales, CEDIS y patios donde se carga.',
         roles: STAFF_AND_VIEWERS,
       },
       {
@@ -61,6 +73,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Tipos de camión',
         href: '/catalogos/tipos-de-camion',
         icon: Layers,
+        description: 'Capacidad, medidas y ejes de cada tipo.',
         roles: STAFF_ROLES,
       },
       {
@@ -68,6 +81,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Camiones',
         href: '/catalogos/camiones',
         icon: Truck,
+        description: 'Flota propia, sitio base, estado y periodos fuera de servicio.',
         roles: STAFF_ROLES,
       },
       {
@@ -75,6 +89,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Perfiles de costo',
         href: '/catalogos/costos',
         icon: Coins,
+        description: 'Costo fijo por día, por km, por hora y extras.',
         roles: FLEET_EDITOR_ROLES,
       },
     ],
@@ -87,6 +102,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Choferes',
         href: '/catalogos/choferes',
         icon: IdCard,
+        description: 'Licencias, región y vehículo habitual.',
         roles: STAFF_ROLES,
       },
       {
@@ -94,6 +110,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Ayudantes',
         href: '/catalogos/ayudantes',
         icon: Users,
+        description: 'Personal de carga y descarga.',
         roles: STAFF_ROLES,
       },
       {
@@ -101,6 +118,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Turnos',
         href: '/catalogos/turnos',
         icon: CalendarClock,
+        description: 'Horarios semanales o por fecha.',
         roles: STAFF_ROLES,
       },
     ],
@@ -113,6 +131,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Productos',
         href: '/catalogos/productos',
         icon: Package,
+        description: 'Peso, volumen y manejo de cada producto por empresa.',
         roles: STAFF_AND_VIEWERS,
       },
       {
@@ -120,6 +139,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Categorías',
         href: '/catalogos/categorias',
         icon: Tags,
+        description: 'Familias de producto para las reglas de carga.',
         roles: STAFF_AND_VIEWERS,
       },
       {
@@ -127,6 +147,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Compatibilidad',
         href: '/catalogos/compatibilidad',
         icon: Grid3x3,
+        description: 'Qué categorías pueden viajar juntas.',
         roles: STAFF_ROLES,
       },
     ],
@@ -139,6 +160,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Empresas',
         href: '/configuracion/empresas',
         icon: Building2,
+        description: 'Operador y empresas del grupo.',
         roles: STAFF_AND_VIEWERS,
       },
       {
@@ -146,6 +168,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Parámetros',
         href: '/configuracion/parametros',
         icon: SlidersHorizontal,
+        description: 'Valores que usa la planeación, con excepciones.',
         roles: STAFF_ROLES,
       },
       {
@@ -153,6 +176,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Usuarios',
         href: '/configuracion/usuarios',
         icon: UserCog,
+        description: 'Accesos, roles y estado de cada persona.',
         roles: ['admin'],
       },
     ],

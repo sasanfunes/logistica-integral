@@ -1,15 +1,14 @@
 'use client';
 
-import { ChevronRight, LogOut, Menu, X } from 'lucide-react';
+import { ChevronRight, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import * as React from 'react';
+import type * as React from 'react';
 import { signOut } from '@/app/acceso/actions';
-import { BrandMark } from '@/components/brand/brand-mark';
+import { BrandSymbol } from '@/components/brand/brand-mark';
 import { Icon } from '@/components/icon';
 import type { AppRole } from '@/lib/auth/roles';
-import { NAV_GROUPS, navForRoles, navItemForPath } from '@/lib/navigation';
-import { cn } from '@/lib/utils';
+import { NAV_GROUPS, navItemForPath } from '@/lib/navigation';
 
 export interface ShellUser {
   fullName: string;
@@ -23,35 +22,28 @@ function initials(name: string, email: string): string {
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '?';
 }
 
-/** Application frame: deep-blue sidebar, sticky top bar, off-canvas menu on phones. */
+/**
+ * Application frame: top bar (brand, greeting with today's date, user and sign-out), a
+ * path back to the modules on inner pages, and a footer. Modules live on the home page.
+ */
 export function AppShell({
   user,
+  today,
   children,
 }: {
   user: ShellUser;
+  /** Today's date in the country's zone, already formatted ("miércoles, 2 de diciembre"). */
+  today: string;
   children: React.ReactNode;
 }): React.JSX.Element {
   const pathname = usePathname();
-  // The phone menu stays open only on the page where it was opened (closes on navigation).
-  const [openedAt, setOpenedAt] = React.useState<string | null>(null);
-  const open = openedAt === pathname;
-  const setOpen = (value: boolean): void => setOpenedAt(value ? pathname : null);
-  const groups = navForRoles(user.roles);
   const active = navItemForPath(pathname);
   const activeGroup = NAV_GROUPS.find((g) => g.items.some((i) => i.id === active?.id));
-
-  // Escape closes the phone menu.
-  React.useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') setOpenedAt(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  const firstName = user.fullName.split(' ')[0] || user.email;
+  const onHome = !active || active.id === 'inicio';
 
   return (
-    <div className="min-h-dvh bg-li-fog">
+    <div className="flex min-h-dvh flex-col bg-li-fog">
       <a
         href="#contenido"
         className="sr-only z-[100] bg-li-yellow px-4 py-3 font-bold text-li-deep focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -59,130 +51,89 @@ export function AppShell({
         Saltar al contenido
       </a>
 
-      <aside
-        id="menu-principal"
-        className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col border-r border-white/10 bg-li-deep text-white transition-transform duration-200 motion-reduce:transition-none lg:z-30 lg:translate-x-0',
-          open ? 'translate-x-0' : '-translate-x-full',
-        )}
-      >
-        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-white/12 px-5">
-          <Link href="/inicio" aria-label="Logística Integral, ir al inicio">
-            <BrandMark tone="dark" />
+      <header className="sticky top-0 z-20 border-b border-li-line bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
+          <Link
+            href="/inicio"
+            className="grid size-11 shrink-0 place-items-center bg-li-deep text-white sm:size-12"
+            aria-label="Logística Integral, ir a los módulos"
+          >
+            <BrandSymbol size={26} />
           </Link>
-          <button
-            type="button"
-            className="grid size-11 place-items-center text-white lg:hidden"
-            onClick={() => setOpen(false)}
-            aria-label="Cerrar menú"
-          >
-            <Icon icon={X} />
-          </button>
-        </div>
-        <nav aria-label="Secciones" className="flex-1 overflow-y-auto px-3 py-5">
-          {groups.map((group) => (
-            <div key={group.label} className="mb-5">
-              <span className="mx-3 mb-2 block font-mono text-[11px] tracking-[0.14em] text-[#7183a3] uppercase">
-                {group.label}
-              </span>
-              <ul>
-                {group.items.map((item) => {
-                  const isActive = item.id === active?.id;
-                  return (
-                    <li key={item.id}>
-                      <Link
-                        href={item.href}
-                        aria-current={isActive ? 'page' : undefined}
-                        className={cn(
-                          'flex min-h-11 items-center gap-3 border-l-[3px] px-3 text-[13px] transition-colors duration-200',
-                          isActive
-                            ? 'border-li-yellow bg-li-yellow/10 text-white [&_svg]:text-li-yellow'
-                            : 'border-transparent text-[#b4c0d5] hover:bg-white/6 hover:text-white',
-                        )}
-                      >
-                        <Icon icon={item.icon} size={20} />
-                        <span>{item.label}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-          <div className="mx-2 mt-2 mb-1 border-l-[3px] border-li-yellow pl-3.5">
-            <span className="font-mono text-[11px] tracking-[0.12em] text-li-yellow">ETAPA 1</span>
-            <p className="mt-1 text-[12px] leading-snug text-[#c7d0df]">
-              Datos de prueba hasta el piloto.
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-bold text-li-deep sm:text-[17px]">
+              Hola, {firstName}
             </p>
+            <p className="truncate text-[12px] text-li-muted sm:text-[13px]">{today}</p>
           </div>
-        </nav>
-      </aside>
 
-      {open && (
-        <button
-          type="button"
-          className="fixed inset-0 z-40 bg-li-deep/60 lg:hidden"
-          onClick={() => setOpen(false)}
-          aria-label="Cerrar menú"
-        />
-      )}
-
-      <div className="lg:pl-[264px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-li-line bg-white/95 px-3 backdrop-blur sm:px-6 lg:px-8">
-          <button
-            type="button"
-            className="grid size-11 place-items-center text-li-blue lg:hidden"
-            onClick={() => setOpen(true)}
-            aria-label="Abrir menú"
-            aria-expanded={open}
-            aria-controls="menu-principal"
-          >
-            <Icon icon={Menu} />
-          </button>
-          <nav
-            aria-label="Ruta"
-            className="flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-[#8792a5] uppercase"
-          >
-            <span className="hidden sm:inline">Logística Integral</span>
-            {activeGroup && activeGroup.label !== 'General' && (
-              <>
-                <Icon icon={ChevronRight} size={16} className="hidden sm:inline" />
-                <span className="hidden truncate md:inline">{activeGroup.label}</span>
-              </>
-            )}
-            {active && (
-              <>
-                <Icon icon={ChevronRight} size={16} className="hidden sm:inline" />
-                <b className="truncate font-semibold text-li-blue">{active.label}</b>
-              </>
-            )}
-          </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <div
               aria-hidden
-              className="grid size-8 place-items-center bg-li-blue font-mono text-[11px] text-white"
+              className="grid size-10 place-items-center bg-li-blue font-mono text-[12px] text-white"
             >
               {initials(user.fullName, user.email)}
             </div>
             <div className="hidden min-w-0 flex-col sm:flex">
-              <b className="truncate text-[12px] text-li-deep">{user.fullName || user.email}</b>
-              <span className="text-[11px] text-li-muted">{user.roleLabel}</span>
+              <b className="truncate text-[13px] text-li-deep">{user.fullName || user.email}</b>
+              <span className="text-[12px] text-li-muted">{user.roleLabel}</span>
             </div>
-            <form action={signOut}>
+            <form action={signOut} className="border-l border-li-line pl-1 sm:pl-2">
               <button
                 type="submit"
-                className="ml-1 inline-flex min-h-11 items-center gap-2 px-2 text-[13px] font-bold text-li-blue hover:bg-li-fog"
+                className="grid size-11 place-items-center text-li-blue hover:bg-li-fog"
+                title="Cerrar sesión"
               >
                 <Icon icon={LogOut} size={20} />
-                <span className="sr-only md:not-sr-only">Salir</span>
+                <span className="sr-only">Salir</span>
               </button>
             </form>
           </div>
-        </header>
-        <main id="contenido" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {children}
-        </main>
-      </div>
+        </div>
+      </header>
+
+      <main
+        id="contenido"
+        className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+      >
+        {!onHome && active && (
+          <nav
+            aria-label="Ruta"
+            className="mb-5 flex flex-wrap items-center gap-2 font-mono text-[12px] tracking-[0.06em] text-li-muted uppercase"
+          >
+            <Link
+              href="/inicio"
+              className="font-semibold text-li-blue underline-offset-4 hover:underline"
+            >
+              Módulos
+            </Link>
+            {activeGroup && (
+              <>
+                <Icon icon={ChevronRight} size={16} />
+                <span>{activeGroup.label}</span>
+              </>
+            )}
+            <Icon icon={ChevronRight} size={16} />
+            <Link
+              href={active.href}
+              aria-current="page"
+              className="font-semibold text-li-deep underline-offset-4 hover:underline"
+            >
+              {active.label}
+            </Link>
+          </nav>
+        )}
+        {children}
+      </main>
+
+      <footer className="border-t border-li-line bg-white">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-li-muted sm:px-6 lg:px-8">
+          <span>Logística Integral</span>
+          <span className="font-mono text-[11px] tracking-[0.08em] uppercase">
+            Etapa 1 · datos de prueba
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

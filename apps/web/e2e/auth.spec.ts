@@ -33,10 +33,10 @@ test('invalid e-mail is explained next to the field', async ({ page }) => {
 
 test('admin signs in, sees every section and signs out', async ({ page }) => {
   await signIn(page, USERS.admin);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola, Administración');
-  const main = page.getByRole('main');
+  await expect(page.getByRole('banner')).toContainText('Hola, Administración');
+  const modules = page.getByRole('navigation', { name: 'Módulos' });
   for (const name of ['Sitios', 'Camiones', 'Perfiles de costo', 'Parámetros', 'Usuarios']) {
-    await expect(main.getByRole('link', { name })).toBeVisible();
+    await expect(modules.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   // Signed-in users skip the sign-in page.
   await page.goto('/acceso');
@@ -66,36 +66,48 @@ test('an external "siguiente" never redirects off-site', async ({ page }) => {
 
 test('planner does not see costs nor users', async ({ page }) => {
   await signIn(page, USERS.planner);
-  const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: 'Camiones' })).toBeVisible();
-  await expect(main.getByRole('link', { name: 'Perfiles de costo' })).toHaveCount(0);
-  await expect(main.getByRole('link', { name: 'Usuarios' })).toHaveCount(0);
+  const modules = page.getByRole('navigation', { name: 'Módulos' });
+  await expect(modules.getByRole('heading', { name: 'Camiones', exact: true })).toBeVisible();
+  await expect(modules.getByRole('heading', { name: 'Perfiles de costo' })).toHaveCount(0);
+  await expect(modules.getByRole('heading', { name: 'Usuarios' })).toHaveCount(0);
 });
 
 test('company viewer only sees its company sections', async ({ page }) => {
   await signIn(page, USERS.odessa);
-  const links = await page.getByRole('main').getByRole('link').allTextContents();
-  expect(links.map((l) => l.trim())).toEqual(['Sitios', 'Productos', 'Categorías', 'Empresas']);
+  const modules = page.getByRole('navigation', { name: 'Módulos' });
+  await expect(modules.getByRole('heading', { level: 3 })).toHaveText([
+    'Sitios',
+    'Productos',
+    'Categorías',
+    'Empresas',
+  ]);
 });
 
 test('driver is pointed to the driver app', async ({ page }) => {
   await signIn(page, USERS.driver);
   await expect(page.getByRole('main').getByRole('status')).toContainText('app del chofer');
-  await expect(page.getByRole('main').getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Módulos' })).toHaveCount(0);
 });
 
-test('app shell fits a phone and the menu opens and closes', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'mobile', 'Solo en teléfono');
+test('modules open from the home page and the path leads back', async ({ page }) => {
   await signIn(page, USERS.admin);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.getByRole('button', { name: 'Abrir menú' }).click();
-  const nav = page.getByRole('navigation', { name: 'Secciones' });
-  await expect(nav.getByRole('link', { name: 'Inicio' })).toBeInViewport();
-  await page.keyboard.press('Escape');
-  await expect(nav.getByRole('link', { name: 'Inicio' })).not.toBeInViewport();
+  await page
+    .getByRole('navigation', { name: 'Módulos' })
+    .getByRole('link', { name: /^Camiones/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Camiones');
+  const path = page.getByRole('navigation', { name: 'Ruta' });
+  await expect(path).toContainText('Red y flota');
+  await path.getByRole('link', { name: 'Módulos' }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+  // The brand also leads home.
+  await page.goto('/catalogos/sitios');
+  await page.getByRole('link', { name: 'Logística Integral, ir a los módulos' }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
 });
 
 interface MailpitMessage {

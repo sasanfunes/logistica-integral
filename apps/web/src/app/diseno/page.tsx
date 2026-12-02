@@ -17,6 +17,9 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Select } from '@/components/ui/select';
+import { SegmentedTabs } from '@/components/ui/segmented-tabs';
+import { ModuleGrid } from '@/components/app-shell/module-grid';
+import { NAV_GROUPS } from '@/lib/navigation';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { Timeline } from '@/components/ui/timeline';
@@ -182,6 +185,22 @@ export default function DesignSystemPage(): React.JSX.Element {
             }
           />
         </div>
+      </Block>
+
+      <Block title="Navegación de la app">
+        <p className="max-w-3xl text-sm text-li-muted">
+          Barra superior con la marca, saludo y fecha, usuario y salir. Inicio muestra los módulos
+          agrupados por área (cada rol ve solo los suyos); las pantallas internas muestran la ruta
+          «Módulos › Área › Pantalla» para volver.
+        </p>
+        <SegmentedTabs
+          label="Ejemplo de pestañas"
+          tabs={[
+            { label: 'Módulos', href: '/diseno', active: true },
+            { label: 'Indicadores', href: '/diseno?vista=indicadores' },
+          ]}
+        />
+        <ModuleGrid groups={NAV_GROUPS.filter((g) => g.label === 'Red y flota')} />
       </Block>
 
       <Block title="Formularios y tablas (H1)">

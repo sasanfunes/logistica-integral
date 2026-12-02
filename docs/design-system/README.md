@@ -41,28 +41,30 @@ implementado está en la ruta **`/diseno`** de la web.
 
 ## Componentes implementados (`apps/web/src/components`)
 
-| Componente        | Archivo                          | Notas                                                                                        |
-| ----------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
-| Marca             | `brand/brand-mark.tsx`           | «L» + triángulo amarillo; tono claro u oscuro; versión compacta                              |
-| Ícono             | `icon.tsx`                       | Trazo del sistema sobre lucide-react                                                         |
-| Botón             | `ui/button.tsx`                  | `primary` (amarillo), `secondary` (azul), `outline`, `text`, `destructive`, `on-dark`; 44 px |
-| Tarjeta           | `ui/card.tsx`                    | Bloque recto; `accent` = borde superior azul de 3 px                                         |
-| KPI               | `ui/kpi-card.tsx`                | Etiqueta mono, cifra en Archivo Black                                                        |
-| Estado            | `ui/status-badge.tsx`            | Borde izquierdo de color + texto en mayúsculas                                               |
-| Alerta            | `ui/alert.tsx`                   | Información, advertencia, éxito, error; ícono + texto                                        |
-| Campo             | `ui/field.tsx`, `ui/input.tsx`   | Etiqueta visible, ayuda o error conectados para lectores de pantalla                         |
-| Estado vacío      | `ui/empty-state.tsx`             | Qué falta y la siguiente acción                                                              |
-| Línea de tiempo   | `ui/timeline.tsx`                | Completado / en curso / pendiente                                                            |
-| Título de sección | `ui/section-title.tsx`           | Etiqueta superior + título display                                                           |
-| Encabezado        | `ui/page-header.tsx`             | Etiqueta, título (h1), descripción y acciones de cada página de la app                       |
-| Selector          | `ui/select.tsx`                  | `<select>` nativo (teléfono y lector de pantalla), con grupos opcionales                     |
-| Casilla           | `ui/checkbox.tsx`                | Etiqueta dentro del objetivo táctil de 44 px; ayuda opcional                                 |
-| Campo con unidad  | `ui/input.tsx` (`InputWithUnit`) | Sufijo kg, m, m³, %, min                                                                     |
-| Tabla             | `ui/table.tsx`                   | Encabezado mono sobre superficie; se desplaza dentro de su caja en teléfono                  |
-| Paginación        | `ui/pagination.tsx`              | «Mostrando 21–40 de 54» + anterior/siguiente                                                 |
-| Etiqueta          | `ui/chip.tsx`                    | Roles, categorías y filtros (no es un estado)                                                |
-| Confirmación      | `ui/confirm-dialog.tsx`          | `<dialog>` nativo: foco atrapado, Escape cierra; para archivar, quitar o bloquear            |
-| Estructura de app | `app-shell/app-shell.tsx`        | Menú lateral profundo, barra superior con ruta, usuario y salir; menú deslizable en teléfono |
+| Componente        | Archivo                          | Notas                                                                                                            |
+| ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Marca             | `brand/brand-mark.tsx`           | «L» + triángulo amarillo; tono claro u oscuro; versión compacta                                                  |
+| Ícono             | `icon.tsx`                       | Trazo del sistema sobre lucide-react                                                                             |
+| Botón             | `ui/button.tsx`                  | `primary` (amarillo), `secondary` (azul), `outline`, `text`, `destructive`, `on-dark`; 44 px                     |
+| Tarjeta           | `ui/card.tsx`                    | Bloque recto; `accent` = borde superior azul de 3 px                                                             |
+| KPI               | `ui/kpi-card.tsx`                | Etiqueta mono, cifra en Archivo Black                                                                            |
+| Estado            | `ui/status-badge.tsx`            | Borde izquierdo de color + texto en mayúsculas                                                                   |
+| Alerta            | `ui/alert.tsx`                   | Información, advertencia, éxito, error; ícono + texto                                                            |
+| Campo             | `ui/field.tsx`, `ui/input.tsx`   | Etiqueta visible, ayuda o error conectados para lectores de pantalla                                             |
+| Estado vacío      | `ui/empty-state.tsx`             | Qué falta y la siguiente acción                                                                                  |
+| Línea de tiempo   | `ui/timeline.tsx`                | Completado / en curso / pendiente                                                                                |
+| Título de sección | `ui/section-title.tsx`           | Etiqueta superior + título display                                                                               |
+| Encabezado        | `ui/page-header.tsx`             | Etiqueta, título (h1), descripción y acciones de cada página de la app                                           |
+| Selector          | `ui/select.tsx`                  | `<select>` nativo (teléfono y lector de pantalla), con grupos opcionales                                         |
+| Casilla           | `ui/checkbox.tsx`                | Etiqueta dentro del objetivo táctil de 44 px; ayuda opcional                                                     |
+| Campo con unidad  | `ui/input.tsx` (`InputWithUnit`) | Sufijo kg, m, m³, %, min                                                                                         |
+| Tabla             | `ui/table.tsx`                   | Encabezado mono sobre superficie; se desplaza dentro de su caja en teléfono                                      |
+| Paginación        | `ui/pagination.tsx`              | «Mostrando 21–40 de 54» + anterior/siguiente                                                                     |
+| Etiqueta          | `ui/chip.tsx`                    | Roles, categorías y filtros (no es un estado)                                                                    |
+| Confirmación      | `ui/confirm-dialog.tsx`          | `<dialog>` nativo: foco atrapado, Escape cierra; para archivar, quitar o bloquear                                |
+| Estructura de app | `app-shell/app-shell.tsx`        | Barra superior (marca, saludo y fecha, usuario, salir), ruta «Módulos › Área › Pantalla» y pie; sin menú lateral |
+| Módulos           | `app-shell/module-grid.tsx`      | Inicio: módulos por área en tarjetas unidas por líneas (4/2/1 columnas), filtrados por rol                       |
+| Pestañas          | `ui/segmented-tabs.tsx`          | Vistas de una página; la activa en amarillo (acción)                                                             |
 
 Pendientes de implementar cuando se necesiten: pestañas, interruptor, notificación emergente
 (toast; hoy los avisos de resultado son alertas en la página), cajón de filtros y paleta de
