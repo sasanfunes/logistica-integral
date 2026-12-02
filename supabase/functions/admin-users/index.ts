@@ -144,7 +144,7 @@ export default {
       .update({ is_active: body.active })
       .eq('id', body.userId);
     if (profileError) {
-      return fail(422, 'update_failed', profileError.message);
+      return fail(422, 'update_failed', 'No se pudo actualizar el usuario. Intenta de nuevo.');
     }
     const { error: banError } = await ctx.supabaseAdmin.auth.admin.updateUserById(body.userId, {
       ban_duration: body.active ? 'none' : BLOCKED,
