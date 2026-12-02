@@ -189,7 +189,7 @@ auth.uid()` (sin FK a `auth.users`), `archived_at` en catálogos (borrado lógic
 | D-038 | 2026-12-02 | Alta y bloqueo de usuarios por la Edge Function `admin-users` (única con la llave secreta); empresa, roles y estado se cambian con la identidad del administrador para que la bitácora registre quién fue; un trigger impide que un no administrador cambie empresa o estado                                                                                                                                                                                                                 | Técnica/seguridad                                                  |
 | D-039 | 2026-12-02 | Acceso web con `@supabase/ssr` + `proxy.ts` de Next 16 (todo protegido salvo una lista pública); `getClaims` para verificar; enlaces de correo con `token_hash` que se canjean al pulsar un botón (los escáneres de correo no los consumen); invitaciones y recuperación vencen en 1 h (vencimiento OTP compartido); si vence una invitación se usa «¿Olvidaste tu contraseña?»                                                                                                              | Técnica                                                            |
 | D-040 | 2026-12-02 | Catálogos de la web definidos como datos (`apps/web/src/lib/catalog/resources.tsx`: campos, columnas, permisos, mensajes por restricción); archivar con `archived_at`; disponibilidad y tiempos de carga dentro de su camión o sitio; fechas y horas en la zona del país; duraciones y distancias de parámetros con unidad elegible                                                                                                                                                          | Técnica                                                            |
-| D-041 | 2026-12-02 | Entorno de prueba en la nube = proyecto Supabase existente `kgvtfzswzpufsytmussv`; migraciones aplicadas con el MCP de Supabase (historial con nombres sin nuestra marca de tiempo: usar `supabase migration repair` antes de un `db push`); catálogos sintéticos cargados como «dato de prueba»; URL del sitio de Auth = URL fija de la rama hasta fusionar con `main`                                                                                                                      | Confirmado por Sasan (usar el proyecto existente)                  |
+| D-041 | 2026-12-02 | Entorno de prueba en la nube = proyecto Supabase existente `kgvtfzswzpufsytmussv`; migraciones aplicadas con el MCP de Supabase y su historial alineado con los nombres de `supabase/migrations` (un `db push` o la integración con GitHub las ven como aplicadas); catálogos sintéticos cargados como «dato de prueba»; URL del sitio de Auth = URL fija de la rama hasta fusionar con `main`                                                                                               | Confirmado por Sasan (usar el proyecto existente)                  |
 
 ## Pendientes y preguntas abiertas
 
@@ -215,6 +215,10 @@ auth.uid()` (sin FK a `auth.users`), `archived_at` en catálogos (borrado lógic
 - La protección de Vercel exige cuenta de Vercel del equipo: antes de invitar a personas fuera
   del equipo hace falta un dominio propio o cambiar la protección (decisión de Sasan).
 - Confirmar en el piloto la interpretación de tiempos de carga por sitio (D-035).
+- El proyecto Supabase de prueba estaba ligado (integración de GitHub) al repositorio
+  `sasanfunes/landingpage`, que no lo usa (sin tablas, usuarios, archivos ni funciones previas).
+  Desconectarlo; ligarlo a `logistica-integral` solo si se decide desplegar migraciones desde
+  GitHub.
 
 ## Notas del contenedor cloud de Claude Code
 
