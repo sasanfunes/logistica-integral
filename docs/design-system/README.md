@@ -32,8 +32,8 @@ implementado está en la ruta **`/diseno`** de la web.
   el producto el mínimo es 11 px (legibilidad en celular y bajo el sol).
 - **Espaciado:** base 4 px. **Grid:** 12 col (escritorio), 8 (tableta), 4 (móvil, márgenes de
   20 px). **Cortes:** 480 · 768 · 1024 · 1280 · 1440.
-- **Densidad en escritorio (≥ 1024 px):** márgenes laterales de 24 px, contenido hasta 1,600 px
-  (`max-w-app`), barra superior de 64 px, controles de 36 px, filas de tabla de ~44 px (celdas
+- **Densidad en escritorio (≥ 1024 px):** márgenes laterales del contenido de 64 px (las barras superior e
+  inferior, 24 px a todo lo ancho), contenido hasta 1,600 px (`max-w-app`), barra superior de 64 px, controles de 36 px, filas de tabla de ~44 px (celdas
   12 × 8 px), tarjetas con relleno de 16 px y título de página de 28 px. Teléfono y tableta
   mantienen los objetivos táctiles de 44 px.
 - **Movimiento:** 120 ms rápido · 200 ms estándar · 320 ms entrada; `prefers-reduced-motion`

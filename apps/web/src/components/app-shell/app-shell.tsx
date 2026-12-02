@@ -50,7 +50,7 @@ export function AppShell({
       </a>
 
       <header className="sticky top-0 z-20 border-b border-li-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] w-full max-w-app items-center gap-3 px-4 sm:h-20 sm:px-6 lg:h-16">
+        <div className="mx-auto flex h-[72px] w-full max-w-app items-center gap-3 px-4 sm:h-20 sm:px-6 lg:h-16 lg:max-w-none">
           {frame ? (
             <>
               <Link
@@ -107,12 +107,12 @@ export function AppShell({
         </div>
       </header>
 
-      <main id="contenido" className="mx-auto w-full max-w-app flex-1 px-4 py-6 sm:px-6">
+      <main id="contenido" className="mx-auto w-full max-w-app flex-1 px-4 py-6 sm:px-6 lg:px-16">
         {children}
       </main>
 
       <footer className="border-t border-li-line bg-white">
-        <div className="mx-auto flex w-full max-w-app flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-li-muted sm:px-6">
+        <div className="mx-auto flex w-full max-w-app flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-li-muted sm:px-6 lg:max-w-none">
           <span>Logística Integral</span>
           <span className="font-mono text-[11px] tracking-[0.08em] uppercase">
             Etapa 1 · datos de prueba
