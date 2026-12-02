@@ -7,8 +7,8 @@ describe('HomeContent', () => {
     render(<HomeContent />);
     expect(screen.getAllByRole('img', { name: 'Logística Integral' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('FLETES EN CONTROL.');
-    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeDisabled();
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/acceso');
     expect(screen.getByText('Completado')).toBeInTheDocument();
-    expect(screen.getByText('En curso')).toBeInTheDocument();
+    expect(screen.getAllByText('En curso')).toHaveLength(2);
   });
 });

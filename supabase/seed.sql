@@ -127,7 +127,10 @@ begin
       ('00000000-0000-4000-8000-000000000701'::uuid, 'admin@prueba.local', 'Administración (prueba)', '{admin}'::public.app_role[], null::uuid),
       ('00000000-0000-4000-8000-000000000702'::uuid, 'gerente@prueba.local', 'Gerente de logística (prueba)', '{logistics_manager}'::public.app_role[], null::uuid),
       ('00000000-0000-4000-8000-000000000703'::uuid, 'planificador@prueba.local', 'Planificación (prueba)', '{planner}'::public.app_role[], null::uuid),
-      ('00000000-0000-4000-8000-000000000704'::uuid, 'odessa@prueba.local', 'Usuario Odessa (prueba)', '{company_viewer}'::public.app_role[], '00000000-0000-4000-8000-000000000202'::uuid)
+      ('00000000-0000-4000-8000-000000000704'::uuid, 'odessa@prueba.local', 'Usuario Odessa (prueba)', '{company_viewer}'::public.app_role[], '00000000-0000-4000-8000-000000000202'::uuid),
+      ('00000000-0000-4000-8000-000000000705'::uuid, 'chofer@prueba.local', 'Chofer (prueba)', '{driver}'::public.app_role[], null::uuid),
+      -- E2E password-recovery flow changes this user's password on every run.
+      ('00000000-0000-4000-8000-000000000706'::uuid, 'recuperar@prueba.local', 'Recuperación (prueba)', '{planner}'::public.app_role[], null::uuid)
     ) as t(id, email, full_name, roles, org)
   loop
     insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type * as React from 'react';
 import { BrandMark } from '@/components/brand/brand-mark';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,7 @@ const MILESTONES: TimelineItem[] = [
   {
     title: 'H1 · Catálogos, roles y permisos',
     detail: 'Acceso con usuario, flota, sitios, productos y parámetros.',
-    state: 'pending',
+    state: 'current',
   },
 ];
 
@@ -42,8 +43,12 @@ export function HomeContent(): React.JSX.Element {
               propia en Cortés y El Progreso.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button disabled>Iniciar sesión</Button>
-              <p className="text-sm text-[#9cacc9]">El acceso con usuario llega en el hito H1.</p>
+              <Button asChild>
+                <Link href="/acceso">Iniciar sesión</Link>
+              </Button>
+              <p className="text-sm text-[#9cacc9]">
+                Acceso solo con invitación del administrador.
+              </p>
             </div>
           </div>
         </div>
