@@ -27,7 +27,7 @@ export default async function InvitePage(): Promise<React.JSX.Element> {
         title="Invitar usuario"
         description="Le enviaremos un correo para que cree su contraseña. No hay registro abierto: solo entran las personas invitadas."
       />
-      <Card accent className="p-5 sm:p-6">
+      <Card accent className="p-5 sm:p-6 lg:p-5">
         <InviteUserForm
           organizations={(orgs ?? []).map((o) => ({
             value: o.id,

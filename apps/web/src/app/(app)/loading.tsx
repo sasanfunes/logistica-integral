@@ -15,11 +15,11 @@ export default function Loading(): React.JSX.Element {
         <div className={`h-4 w-full ${block}`} />
       </div>
       <div aria-hidden className="border border-li-line bg-white">
-        <div className="h-10 border-b border-li-line bg-li-fog" />
+        <div className="h-10 border-b border-li-line bg-li-fog lg:h-9" />
         {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="flex items-center gap-6 border-b border-li-line px-4 py-4 last:border-b-0"
+            className="flex items-center gap-6 border-b border-li-line px-4 py-4 last:border-b-0 lg:px-3 lg:py-3"
           >
             <div className={`h-4 w-24 ${block}`} />
             <div className={`h-4 flex-1 ${block}`} />

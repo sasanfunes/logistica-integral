@@ -6,7 +6,7 @@ import * as React from 'react';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { matchesQuery } from '@/lib/catalog/search';
 
 export interface FilterableColumn {
@@ -163,10 +163,7 @@ export function FilterableTable({
                     </TD>
                   ))}
                   <TD className="text-right whitespace-nowrap">
-                    <Link
-                      href={row.href}
-                      className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-                    >
+                    <Link href={row.href} className={rowActionClass}>
                       {actionLabel}
                       <span className="sr-only"> {row.title}</span>
                     </Link>

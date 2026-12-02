@@ -77,7 +77,7 @@ export default async function UserPage({
       </div>
       <Notice code={firstParam((await searchParams).aviso)} />
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card accent className="p-5 sm:p-6">
+        <Card accent className="p-5 sm:p-6 lg:p-5">
           <h2 className="text-base font-bold text-li-deep">Datos</h2>
           <UserProfileForm
             id={profile.id}
@@ -92,7 +92,7 @@ export default async function UserPage({
             }))}
           />
         </Card>
-        <Card accent className="p-5 sm:p-6">
+        <Card accent className="p-5 sm:p-6 lg:p-5">
           <h2 className="text-base font-bold text-li-deep">Roles</h2>
           <UserRolesForm
             id={profile.id}

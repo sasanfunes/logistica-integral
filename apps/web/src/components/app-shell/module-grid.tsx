@@ -25,9 +25,9 @@ export function ModuleGrid({ groups }: { groups: readonly NavGroup[] }): React.J
                 <li key={item.id} className="border-r border-b border-li-line">
                   <Link
                     href={item.href}
-                    className="flex h-full min-h-24 gap-4 p-5 transition-colors duration-200 hover:bg-li-fog focus-visible:bg-li-fog"
+                    className="flex h-full min-h-24 gap-4 p-5 transition-colors lg:min-h-20 lg:gap-3 lg:p-4 duration-200 hover:bg-li-fog focus-visible:bg-li-fog"
                   >
-                    <span className="grid size-10 shrink-0 place-items-center bg-li-mist text-li-blue">
+                    <span className="grid size-10 shrink-0 place-items-center bg-li-mist text-li-blue lg:size-9">
                       <Icon icon={item.icon} size={20} />
                     </span>
                     <span className="grid content-start gap-1">

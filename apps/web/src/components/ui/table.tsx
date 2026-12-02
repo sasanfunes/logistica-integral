@@ -43,7 +43,7 @@ export function TH({ className, ...props }: React.ComponentProps<'th'>): React.J
     <th
       scope="col"
       className={cn(
-        'h-10 border-b border-li-line px-4 text-left font-mono text-[11px] font-medium tracking-[0.08em] whitespace-nowrap text-li-muted uppercase',
+        'h-10 border-b border-li-line px-4 text-left lg:h-9 lg:px-3 font-mono text-[11px] font-medium tracking-[0.08em] whitespace-nowrap text-li-muted uppercase',
         className,
       )}
       {...props}
@@ -52,5 +52,14 @@ export function TH({ className, ...props }: React.ComponentProps<'th'>): React.J
 }
 
 export function TD({ className, ...props }: React.ComponentProps<'td'>): React.JSX.Element {
-  return <td className={cn('px-4 py-3 align-middle text-li-deep', className)} {...props} />;
+  return (
+    <td
+      className={cn('px-4 py-3 align-middle text-li-deep lg:px-3 lg:py-2', className)}
+      {...props}
+    />
+  );
 }
+
+/** «Editar» / «Ver» link at the end of a row (44 px touch target; 28 px on desktop). */
+export const rowActionClass =
+  'inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline lg:min-h-7';

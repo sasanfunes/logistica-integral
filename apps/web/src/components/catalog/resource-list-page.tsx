@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { countryTimeZone, listAllRows, listRows, PAGE_SIZE } from '@/lib/catalog/data';
@@ -175,10 +175,7 @@ export async function ResourceListPage({
                         </TD>
                       ))}
                       <TD className="text-right whitespace-nowrap">
-                        <Link
-                          href={`${base}/${asText(row.id)}`}
-                          className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-                        >
+                        <Link href={`${base}/${asText(row.id)}`} className={rowActionClass}>
                           {actionLabel}
                           <span className="sr-only"> {def.title(row)}</span>
                         </Link>

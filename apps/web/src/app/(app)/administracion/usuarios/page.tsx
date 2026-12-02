@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { ROLE_LABELS, type AppRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
@@ -95,10 +95,7 @@ export default async function UsersPage({
                 )}
               </TD>
               <TD className="text-right">
-                <Link
-                  href={`/administracion/usuarios/${p.id}`}
-                  className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
-                >
+                <Link href={`/administracion/usuarios/${p.id}`} className={rowActionClass}>
                   Editar<span className="sr-only"> {p.full_name || p.email}</span>
                 </Link>
               </TD>

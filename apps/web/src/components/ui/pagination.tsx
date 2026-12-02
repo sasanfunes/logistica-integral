@@ -21,7 +21,7 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   const linkClass =
-    'inline-flex min-h-11 items-center gap-1.5 px-3 text-[13px] font-bold text-li-blue hover:bg-li-fog';
+    'inline-flex min-h-11 items-center gap-1.5 px-3 text-[13px] font-bold text-li-blue hover:bg-li-fog lg:min-h-9';
   return (
     <nav
       aria-label="Paginación"

@@ -29,7 +29,7 @@ export function SegmentedTabs({
           href={tab.href}
           aria-current={tab.active ? 'page' : undefined}
           className={cn(
-            'inline-flex min-h-10 items-center rounded-[2px] px-4 text-[13px] font-bold transition-colors duration-200',
+            'inline-flex min-h-10 items-center rounded-[2px] px-4 lg:min-h-9 text-[13px] font-bold transition-colors duration-200',
             tab.active ? 'bg-li-yellow text-li-deep' : 'text-li-blue hover:bg-white',
           )}
         >

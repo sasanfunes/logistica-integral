@@ -32,7 +32,11 @@ export function Select({
 }): React.JSX.Element {
   return (
     <div className={cn('relative', className)}>
-      <select data-slot="select" className={cn(fieldBase, 'h-11 appearance-none pr-10')} {...props}>
+      <select
+        data-slot="select"
+        className={cn(fieldBase, 'h-11 appearance-none pr-10 lg:h-9')}
+        {...props}
+      >
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>

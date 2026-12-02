@@ -3,7 +3,8 @@ import { Slot } from 'radix-ui';
 import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
-// Design system: yellow = the main action; blue = secondary; 2 px radius; 44 px touch target.
+// Design system: yellow = the main action; blue = secondary; 2 px radius; 44 px touch target
+// on phones and tablets, 36 px on desktop (mouse).
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[2px] border border-transparent text-[13px] font-bold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
   {
@@ -18,9 +19,9 @@ const buttonVariants = cva(
         'on-dark': 'border-white/40 bg-transparent text-white hover:border-white',
       },
       size: {
-        default: 'min-h-11 px-[18px]',
-        sm: 'min-h-9 px-3 text-xs',
-        icon: 'size-11',
+        default: 'min-h-11 px-[18px] lg:min-h-9 lg:px-3.5',
+        sm: 'min-h-9 px-3 text-xs lg:min-h-8',
+        icon: 'size-11 lg:size-9',
       },
     },
     defaultVariants: { variant: 'primary', size: 'default' },

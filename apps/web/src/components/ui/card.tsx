@@ -11,7 +11,7 @@ function Card({
     <div
       data-slot="card"
       className={cn(
-        'flex flex-col gap-4 border border-border bg-card p-5 text-card-foreground',
+        'flex flex-col gap-4 border border-border bg-card p-5 text-card-foreground lg:gap-3 lg:p-4',
         accent && 'border-t-[3px] border-t-li-blue',
         className,
       )}

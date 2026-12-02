@@ -4,7 +4,7 @@ import type * as React from 'react';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
 import { Alert } from '@/components/ui/alert';
 import { PageHeader } from '@/components/ui/page-header';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { rowActionClass, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { requireRoles } from '@/lib/auth/session';
 import { navItem } from '@/lib/navigation';
 import { CATEGORY_LABELS, formatSettingValue } from '@/lib/settings';
@@ -53,7 +53,7 @@ export default async function SettingsPage({
       />
       <Notice code={firstParam((await searchParams).aviso)} />
       {categories.map((category) => (
-        <section key={category} className="mb-8" aria-labelledby={`cat-${category}`}>
+        <section key={category} className="mb-8 lg:mb-6" aria-labelledby={`cat-${category}`}>
           <h2
             id={`cat-${category}`}
             className="mb-3 font-mono text-[11px] tracking-[0.14em] text-li-muted uppercase"
@@ -87,7 +87,7 @@ export default async function SettingsPage({
                     <TD className="text-right">
                       <Link
                         href={`/administracion/parametros/${encodeURIComponent(d.key)}`}
-                        className="inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-li-blue underline-offset-4 hover:underline"
+                        className={rowActionClass}
                       >
                         Ver<span className="sr-only"> {d.label_es}</span>
                       </Link>

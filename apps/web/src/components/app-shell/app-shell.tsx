@@ -50,12 +50,12 @@ export function AppShell({
       </a>
 
       <header className="sticky top-0 z-20 border-b border-li-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] w-full max-w-app items-center gap-3 px-4 sm:h-20 sm:px-6 lg:h-16">
           {frame ? (
             <>
               <Link
                 href={frame.backHref}
-                className="grid size-11 shrink-0 place-items-center border border-li-line text-li-blue transition-colors duration-200 hover:border-li-blue hover:bg-li-fog"
+                className="grid size-11 shrink-0 place-items-center border border-li-line text-li-blue lg:size-9 transition-colors duration-200 hover:border-li-blue hover:bg-li-fog"
               >
                 <Icon icon={ArrowLeft} size={20} />
                 <span className="sr-only">Volver</span>
@@ -68,7 +68,7 @@ export function AppShell({
             <>
               <Link
                 href="/inicio"
-                className="grid size-11 shrink-0 place-items-center bg-li-deep text-white sm:size-12"
+                className="grid size-11 shrink-0 place-items-center bg-li-deep text-white sm:size-12 lg:size-10"
                 aria-label="Logística Integral, ir al inicio"
               >
                 <BrandSymbol size={26} />
@@ -85,7 +85,7 @@ export function AppShell({
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <div
               aria-hidden
-              className="grid size-10 place-items-center bg-li-blue font-mono text-[12px] text-white"
+              className="grid size-10 place-items-center bg-li-blue font-mono text-[12px] text-white lg:size-9"
             >
               {initials(user.fullName, user.email)}
             </div>
@@ -96,7 +96,7 @@ export function AppShell({
             <form action={signOut} className="border-l border-li-line pl-1 sm:pl-2">
               <button
                 type="submit"
-                className="grid size-11 place-items-center text-li-blue hover:bg-li-fog"
+                className="grid size-11 place-items-center text-li-blue hover:bg-li-fog lg:size-9"
                 title="Cerrar sesión"
               >
                 <Icon icon={LogOut} size={20} />
@@ -107,15 +107,12 @@ export function AppShell({
         </div>
       </header>
 
-      <main
-        id="contenido"
-        className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
-      >
+      <main id="contenido" className="mx-auto w-full max-w-app flex-1 px-4 py-6 sm:px-6">
         {children}
       </main>
 
       <footer className="border-t border-li-line bg-white">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-li-muted sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-app flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-li-muted sm:px-6">
           <span>Logística Integral</span>
           <span className="font-mono text-[11px] tracking-[0.08em] uppercase">
             Etapa 1 · datos de prueba

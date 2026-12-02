@@ -32,6 +32,10 @@ implementado está en la ruta **`/diseno`** de la web.
   el producto el mínimo es 11 px (legibilidad en celular y bajo el sol).
 - **Espaciado:** base 4 px. **Grid:** 12 col (escritorio), 8 (tableta), 4 (móvil, márgenes de
   20 px). **Cortes:** 480 · 768 · 1024 · 1280 · 1440.
+- **Densidad en escritorio (≥ 1024 px):** márgenes laterales de 24 px, contenido hasta 1,600 px
+  (`max-w-app`), barra superior de 64 px, controles de 36 px, filas de tabla de ~44 px (celdas
+  12 × 8 px), tarjetas con relleno de 16 px y título de página de 28 px. Teléfono y tableta
+  mantienen los objetivos táctiles de 44 px.
 - **Movimiento:** 120 ms rápido · 200 ms estándar · 320 ms entrada; `prefers-reduced-motion`
   los elimina.
 - **Estados:** hover 8 % · pressed 16 % · deshabilitado 40 % · foco visible de 3 px.
@@ -45,7 +49,7 @@ implementado está en la ruta **`/diseno`** de la web.
 | ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Marca             | `brand/brand-mark.tsx`           | «L» + triángulo amarillo; tono claro u oscuro; versión compacta                                                                   |
 | Ícono             | `icon.tsx`                       | Trazo del sistema sobre lucide-react                                                                                              |
-| Botón             | `ui/button.tsx`                  | `primary` (amarillo), `secondary` (azul), `outline`, `text`, `destructive`, `on-dark`; 44 px                                      |
+| Botón             | `ui/button.tsx`                  | `primary` (amarillo), `secondary` (azul), `outline`, `text`, `destructive`, `on-dark`; 44 px (36 en escritorio)                   |
 | Tarjeta           | `ui/card.tsx`                    | Bloque recto; `accent` = borde superior azul de 3 px                                                                              |
 | KPI               | `ui/kpi-card.tsx`                | Etiqueta mono, cifra en Archivo Black                                                                                             |
 | Estado            | `ui/status-badge.tsx`            | Borde izquierdo de color + texto en mayúsculas                                                                                    |
@@ -86,5 +90,5 @@ comandos.
 
 Contraste 4.5:1 en texto normal y 3:1 en texto grande y componentes; foco visible de 3 px;
 orden lógico con teclado (Escape cierra capas); HTML semántico y `aria-live` para avisos;
-objetivos táctiles de 44 × 44 px. Nunca usar amarillo como texto sobre blanco ni como único
+objetivos táctiles de 44 × 44 px en teléfono y tableta (36 px en escritorio, con ratón). Nunca usar amarillo como texto sobre blanco ni como único
 indicador de estado.

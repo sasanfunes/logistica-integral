@@ -144,7 +144,7 @@ export default async function SettingPage({
       </div>
       <Notice code={firstParam((await searchParams).aviso)} />
 
-      <Card accent className="mb-8 p-5 sm:p-6">
+      <Card accent className="mb-8 p-5 sm:p-6 lg:p-5">
         <h2 className="text-base font-bold text-li-deep">Valor global</h2>
         <p className="text-3xl font-display tracking-[-0.02em] text-li-deep">
           {global ? formatSettingValue(def, global.value) : '—'}
@@ -175,7 +175,7 @@ export default async function SettingPage({
         )}
       </Card>
 
-      <section className="mb-8" aria-labelledby="excepciones">
+      <section className="mb-8 lg:mb-6" aria-labelledby="excepciones">
         <h2 id="excepciones" className="text-lg font-bold text-li-deep">
           Excepciones
         </h2>

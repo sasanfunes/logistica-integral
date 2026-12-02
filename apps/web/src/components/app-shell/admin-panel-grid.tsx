@@ -8,14 +8,14 @@ import type { NavItem } from '@/lib/navigation';
 export function AdminPanelGrid({ items }: { items: readonly NavItem[] }): React.JSX.Element {
   return (
     <nav aria-label="Administración">
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:gap-3 xl:grid-cols-4">
         {items.map((item) => (
           <li key={item.id}>
             <Link
               href={item.href}
-              className="flex h-full min-h-28 gap-4 border border-li-line bg-white p-5 transition-colors duration-200 hover:border-li-blue hover:bg-li-fog focus-visible:border-li-blue"
+              className="flex h-full min-h-28 gap-4 border border-li-line bg-white p-5 lg:min-h-22 lg:gap-3 lg:p-4 transition-colors duration-200 hover:border-li-blue hover:bg-li-fog focus-visible:border-li-blue"
             >
-              <span className="grid size-11 shrink-0 place-items-center bg-li-mist text-li-blue">
+              <span className="grid size-11 shrink-0 place-items-center bg-li-mist text-li-blue lg:size-9">
                 <Icon icon={item.icon} size={20} />
               </span>
               <span className="grid content-start gap-1">

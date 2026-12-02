@@ -26,14 +26,14 @@ export default async function HomePage({
     <>
       <h1 className="sr-only">Módulos</h1>
       {/* KPIs and indicators join as tabs when there is data for them (H6, H10). */}
-      <div className="mb-8">
+      <div className="mb-8 lg:mb-6">
         <SegmentedTabs
           label="Vistas de inicio"
           tabs={[{ label: 'Módulos', href: '/inicio', active: true }]}
         />
       </div>
 
-      <div className="mb-8 grid gap-4 empty:hidden">
+      <div className="mb-8 grid gap-4 empty:hidden lg:mb-6">
         {notice === 'sin-permiso' && (
           <Alert tone="warning" title="No tienes permiso para abrir esa sección.">
             Si la necesitas para tu trabajo, pídele acceso al administrador.

@@ -87,6 +87,8 @@
 }
 
 @theme inline {
+  /* Widest the app content gets (wide screens keep a margin on both sides). */
+  --container-app: 1600px;
   --font-sans: 'Archivo', Arial, sans-serif;
   --font-display: 'Archivo Black', 'Archivo', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;

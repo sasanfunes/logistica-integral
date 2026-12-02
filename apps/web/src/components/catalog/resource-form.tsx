@@ -58,7 +58,7 @@ export function ResourceForm({
   const error = (name: string): string | undefined => state.fieldErrors?.[name];
 
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <form action={action} className="grid gap-5 lg:gap-4" noValidate>
       <input type="hidden" name="__resource" value={resource} />
       {id && <input type="hidden" name="__id" value={id} />}
       {parentId && <input type="hidden" name="__parent" value={parentId} />}
@@ -66,7 +66,7 @@ export function ResourceForm({
 
       <div
         className={cn(
-          'grid gap-x-6 gap-y-5',
+          'grid gap-x-6 gap-y-5 lg:gap-y-4',
           !compact && 'md:grid-cols-2',
           compact && 'sm:grid-cols-2 lg:grid-cols-4',
         )}

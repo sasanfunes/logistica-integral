@@ -14,7 +14,7 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        'flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-sm text-li-deep has-disabled:cursor-not-allowed has-disabled:opacity-60',
+        'flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-sm lg:min-h-9 lg:py-2 text-li-deep has-disabled:cursor-not-allowed has-disabled:opacity-60',
         className,
       )}
     >

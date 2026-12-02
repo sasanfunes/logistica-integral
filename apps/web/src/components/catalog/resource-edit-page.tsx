@@ -96,7 +96,7 @@ export async function ResourceEditPage({
         }
       />
       <Notice code={firstParam(params.aviso)} />
-      <Card accent className="p-5 sm:p-6">
+      <Card accent className="p-5 sm:p-6 lg:p-5">
         <ResourceForm
           resource={def.slug}
           id={id}

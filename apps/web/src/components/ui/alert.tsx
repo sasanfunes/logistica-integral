@@ -41,7 +41,7 @@ export function Alert({
         <button
           type="button"
           onClick={onDismiss}
-          className="-m-2 grid size-11 place-items-center"
+          className="-m-2 grid size-11 place-items-center lg:size-9"
           aria-label="Cerrar aviso"
         >
           <Icon icon={X} size={16} />
