@@ -8,7 +8,7 @@ import {
 import type * as React from 'react';
 import { Chip } from '@/components/ui/chip';
 import { StatusBadge, type StatusTone } from '@/components/ui/status-badge';
-import { CellStack } from '@/components/ui/table';
+import { CellStack, Code } from '@/components/ui/table';
 import { FLEET_EDITOR_ROLES, type AppRole } from '@/lib/auth/roles';
 import type { DbErrorResult } from '@/lib/catalog/db-errors';
 import { formatWeekdays, type FieldDef } from '@/lib/catalog/fields';
@@ -321,7 +321,11 @@ export const RESOURCES: readonly ResourceDef[] = [
         cell: (r) => (
           <CellStack
             primary={text(r, 'name')}
-            secondary={`${text(r, 'code')} · ${optionLabel(SITE_KINDS, r.kind)}`}
+            secondary={
+              <>
+                <Code>{text(r, 'code')}</Code> · {optionLabel(SITE_KINDS, r.kind)}
+              </>
+            }
           />
         ),
       },

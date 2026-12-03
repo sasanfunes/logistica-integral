@@ -4,7 +4,7 @@ import { firstParam, Notice, type SearchParams } from '@/components/catalog/noti
 import { RowActions } from '@/components/catalog/row-actions';
 import { Alert } from '@/components/ui/alert';
 import { PageHeader } from '@/components/ui/page-header';
-import { CellStack, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { CellStack, Code, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { navItem } from '@/lib/navigation';
@@ -80,7 +80,7 @@ export default async function SettingsPage({
                 .map((d) => (
                   <TR key={d.key}>
                     <TD>
-                      <CellStack primary={d.label_es} secondary={d.key} />
+                      <CellStack primary={d.label_es} secondary={<Code>{d.key}</Code>} />
                     </TD>
                     <TD className="whitespace-nowrap">
                       {globals.has(d.key) ? formatSettingValue(d, globals.get(d.key) ?? null) : '—'}

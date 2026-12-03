@@ -60,8 +60,8 @@ export function TD({ className, ...props }: React.ComponentProps<'td'>): React.J
 }
 
 /**
- * Two-line cell: the main value on top (bold) and its details below in small mono text,
- * e.g. a site's name with «ODS-CHO · Fábrica».
+ * Two-line cell: the main value on top (bold) and its details below in small muted text,
+ * e.g. a site's name with «ODS-CHO · Fábrica» (codes go in `<Code>` inside the details).
  */
 export function CellStack({
   primary,
@@ -77,10 +77,15 @@ export function CellStack({
     <span className="grid gap-0.5">
       <span className={strong ? 'font-bold' : undefined}>{primary}</span>
       {secondary !== undefined && secondary !== null && secondary !== '' && (
-        <span className="font-mono text-[12px] text-li-muted">{secondary}</span>
+        <span className="text-[12px] text-li-muted">{secondary}</span>
       )}
     </span>
   );
+}
+
+/** Code or key inside a cell (mono), e.g. «ODS-CHO» in «ODS-CHO · Fábrica». */
+export function Code({ children }: { children: React.ReactNode }): React.JSX.Element {
+  return <span className="font-mono">{children}</span>;
 }
 
 /** Icon-only row action (edit, delete…): 44 px touch target, 32 px on desktop. */

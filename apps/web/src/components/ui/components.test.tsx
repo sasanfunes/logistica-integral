@@ -5,7 +5,7 @@ import { Field } from './field';
 import { Input } from './input';
 import { Select } from './select';
 import { StatusBadge } from './status-badge';
-import { CellStack } from './table';
+import { CellStack, Code } from './table';
 
 describe('design system components', () => {
   it('wires label, hint and error for screen readers', () => {
@@ -54,11 +54,21 @@ describe('design system components', () => {
   it('shows a two-line cell only when it has details', () => {
     const { container } = render(
       <>
-        <CellStack primary="Fábrica Odessa" secondary="ODS-CHO · Fábrica" />
+        <CellStack
+          primary="Fábrica Odessa"
+          secondary={
+            <>
+              <Code>ODS-CHO</Code> · Fábrica
+            </>
+          }
+        />
         <CellStack primary="Sin detalles" secondary="" />
       </>,
     );
-    expect(screen.getByText('ODS-CHO · Fábrica')).toHaveClass('font-mono');
-    expect(container.querySelectorAll('.font-mono')).toHaveLength(1);
+    expect(screen.getByText('ODS-CHO')).toHaveClass('font-mono');
+    expect(screen.getByText('Fábrica Odessa').parentElement).toHaveTextContent(
+      'Fábrica OdessaODS-CHO · Fábrica',
+    );
+    expect(container.querySelectorAll('.text-li-muted')).toHaveLength(1);
   });
 });

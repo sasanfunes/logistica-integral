@@ -34,6 +34,7 @@ import { ADMIN_GROUPS, HOME_GROUPS } from '@/lib/navigation';
 import { StatusBadge } from '@/components/ui/status-badge';
 import {
   CellStack,
+  Code,
   rowIconClass,
   rowIconDangerClass,
   Table,
@@ -292,12 +293,19 @@ export default function DesignSystemPage(): React.JSX.Element {
             </THead>
             <TBody>
               {[
-                ['PRUEBA-02A', 'Plataforma · 2 ejes', '2.5 t', 'success', 'Disponible'],
-                ['PRUEBA-05B', 'Furgón · 2 ejes', '5 t', 'warning', 'En mantenimiento'],
-              ].map(([plate, detail, payload, tone, status]) => (
+                ['Plataforma 2.5 t', 'PRUEBA-02A', '2,500 kg', 'success', 'Disponible'],
+                ['Plataforma 5 t', 'PRUEBA-05B', '5,000 kg', 'warning', 'En mantenimiento'],
+              ].map(([name, plate, payload, tone, status]) => (
                 <TR key={plate}>
                   <TD>
-                    <CellStack primary={plate} secondary={detail} />
+                    <CellStack
+                      primary={name}
+                      secondary={
+                        <>
+                          <Code>{plate}</Code> · 2 ejes
+                        </>
+                      }
+                    />
                   </TD>
                   <TD>Cortés – El Progreso</TD>
                   <TD className="text-right">{payload}</TD>
