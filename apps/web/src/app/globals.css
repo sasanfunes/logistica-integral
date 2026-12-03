@@ -167,6 +167,20 @@
     font-size: 14px;
     line-height: 1.5;
   }
+  /* Everything that can be clicked shows the hand (Tailwind 4 leaves buttons with the arrow). */
+  a[href],
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select:not(:disabled),
+  label:has(input:is([type='checkbox'], [type='radio']):not(:disabled)),
+  input:is([type='checkbox'], [type='radio'], [type='submit'], [type='button']):not(:disabled),
+  tr[data-href] {
+    cursor: pointer;
+  }
+  :is(button, select, input):disabled {
+    cursor: not-allowed;
+  }
   /* Focus: visible 3 px ring, never color alone. */
   :focus-visible {
     outline: 3px solid var(--ring);

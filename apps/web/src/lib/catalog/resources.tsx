@@ -44,6 +44,25 @@ export interface ListColumn {
   align?: 'right';
 }
 
+/** A computed line of the record sheet («ficha»). */
+export interface DetailFact {
+  label: string;
+  value: (row: Row, ctx: ListContext) => React.ReactNode;
+  /** Spans the whole width (long text). */
+  wide?: boolean;
+}
+
+/**
+ * One line of the record sheet: a field name (shown read-only with its form label), a field
+ * with another label, or a computed fact.
+ */
+export type DetailItem = string | { field: string; label: string } | DetailFact;
+
+export interface DetailSection {
+  title: string;
+  items: readonly DetailItem[];
+}
+
 export interface ResourceDef {
   slug: string;
   /** Navigation entry whose roles may read this resource. */
@@ -67,6 +86,12 @@ export interface ResourceDef {
   deleteRoles: readonly AppRole[];
   constraints?: Readonly<Record<string, DbErrorResult>>;
   title: (row: Row) => string;
+  /** Record sheet title (default: `title`). */
+  heading?: (row: Row) => string;
+  /** Line under the record sheet title (code, type…). */
+  subtitle?: (row: Row) => React.ReactNode;
+  /** Record sheet layout; default: every field in one block. */
+  sections?: readonly DetailSection[];
   /** Child resources are edited inside their parent's page. */
   parent?: { slug: string; column: string };
   children?: readonly string[];
@@ -431,6 +456,39 @@ export const RESOURCES: readonly ResourceDef[] = [
       },
     },
     title: (r) => `${asText(r.code)} · ${asText(r.name)}`,
+    heading: (r) => asText(r.name),
+    subtitle: (r) => (
+      <>
+        <Code>{text(r, 'code')}</Code> · {optionLabel(SITE_KINDS, r.kind)}
+      </>
+    ),
+    sections: [
+      { title: 'Datos generales', items: ['organization_id', 'code', 'kind', 'notes'] },
+      {
+        title: 'Ubicación',
+        items: [
+          { label: 'Municipio, departamento', value: (r) => municipalityLabel(r) },
+          { label: 'Región', value: (r) => rel(r, 'regions', 'name') ?? 'Sin región' },
+          { field: 'point', label: 'Coordenadas' },
+          'address',
+        ],
+      },
+      {
+        title: 'Carga',
+        items: [
+          'loading_days',
+          {
+            label: 'Horario de carga',
+            value: (r) => (
+              <span className={mono}>
+                {asText(r.loading_start).slice(0, 5)}–{asText(r.loading_end).slice(0, 5)}
+              </span>
+            ),
+          },
+          'has_forklift',
+        ],
+      },
+    ],
     children: ['tiempos-de-carga'],
   },
   {

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import type * as React from 'react';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
+import { ClickableRow, RowLink } from '@/components/catalog/clickable-row';
 import { RowActions } from '@/components/catalog/row-actions';
 import { Alert } from '@/components/ui/alert';
 import { PageHeader } from '@/components/ui/page-header';
-import { CellStack, Code, Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { CellStack, Code, Table, TBody, TD, TH, THead } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { navItem } from '@/lib/navigation';
@@ -77,25 +78,33 @@ export default async function SettingsPage({
             <TBody>
               {defs.data
                 .filter((d) => d.category === category)
-                .map((d) => (
-                  <TR key={d.key}>
-                    <TD>
-                      <CellStack primary={d.label_es} secondary={<Code>{d.key}</Code>} />
-                    </TD>
-                    <TD className="whitespace-nowrap">
-                      {globals.has(d.key) ? formatSettingValue(d, globals.get(d.key) ?? null) : '—'}
-                    </TD>
-                    <TD>{overrides.get(d.key) ?? 0}</TD>
-                    <TD className="py-1 text-right whitespace-nowrap lg:py-1">
-                      <RowActions
-                        id={d.key}
-                        href={`/administracion/parametros/${encodeURIComponent(d.key)}`}
-                        title={d.label_es}
-                        editable={editable}
-                      />
-                    </TD>
-                  </TR>
-                ))}
+                .map((d) => {
+                  const href = `/administracion/parametros/${encodeURIComponent(d.key)}`;
+                  return (
+                    <ClickableRow key={d.key} href={href}>
+                      <TD>
+                        <RowLink href={href}>
+                          <CellStack primary={d.label_es} secondary={<Code>{d.key}</Code>} />
+                        </RowLink>
+                      </TD>
+                      <TD className="whitespace-nowrap">
+                        {globals.has(d.key)
+                          ? formatSettingValue(d, globals.get(d.key) ?? null)
+                          : '—'}
+                      </TD>
+                      <TD>{overrides.get(d.key) ?? 0}</TD>
+                      <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                        {/* The parameter's page is also where its values are edited. */}
+                        <RowActions
+                          id={d.key}
+                          href={href}
+                          editHref={editable ? href : null}
+                          title={d.label_es}
+                        />
+                      </TD>
+                    </ClickableRow>
+                  );
+                })}
             </TBody>
           </Table>
         </section>

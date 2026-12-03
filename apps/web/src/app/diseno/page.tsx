@@ -12,6 +12,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type * as React from 'react';
 import { BrandMark } from '@/components/brand/brand-mark';
+import { ClickableRow, RowLink } from '@/components/catalog/clickable-row';
 import { Icon } from '@/components/icon';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ import { Field } from '@/components/ui/field';
 import { Input, InputWithUnit, Textarea } from '@/components/ui/input';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { PageHeader } from '@/components/ui/page-header';
+import { RecordSheet, SheetSection } from '@/components/ui/record-sheet';
 import { Pagination } from '@/components/ui/pagination';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Select } from '@/components/ui/select';
@@ -42,7 +44,6 @@ import {
   TD,
   TH,
   THead,
-  TR,
 } from '@/components/ui/table';
 import { Timeline } from '@/components/ui/timeline';
 
@@ -115,6 +116,10 @@ export default function DesignSystemPage(): React.JSX.Element {
           </Button>
           <Button variant="text">Cancelar</Button>
           <Button disabled>Procesando…</Button>
+          <Button variant="danger">
+            <Icon icon={Trash2} size={20} />
+            Eliminar
+          </Button>
           <Button variant="destructive">Cancelar viaje</Button>
           <Button variant="outline" size="icon" aria-label="Buscar">
             <Icon icon={Search} size={20} />
@@ -268,10 +273,10 @@ export default function DesignSystemPage(): React.JSX.Element {
           <Chip>Planificador</Chip>
           <Chip>Gerente de logística</Chip>
           <ConfirmDialog
-            triggerLabel="Archivar"
-            title="¿Archivar PRUEBA-02A?"
-            description="Deja de aparecer en las listas y en la planeación. Puedes restaurarlo después."
-            confirmLabel="Archivar"
+            triggerLabel="Eliminar"
+            title="¿Eliminar «PRUEBA-02A»?"
+            description="Deja de aparecer en las listas y en la planeación. Si te equivocas, lo recuperas en «Ver archivados»."
+            confirmLabel="Eliminar"
             pendingLabel="Procesando…"
             destructive
             action={archiveDemo}
@@ -296,16 +301,18 @@ export default function DesignSystemPage(): React.JSX.Element {
                 ['Plataforma 2.5 t', 'PRUEBA-02A', '2,500 kg', 'success', 'Disponible'],
                 ['Plataforma 5 t', 'PRUEBA-05B', '5,000 kg', 'warning', 'En mantenimiento'],
               ].map(([name, plate, payload, tone, status]) => (
-                <TR key={plate}>
+                <ClickableRow key={plate} href="/diseno#ficha">
                   <TD>
-                    <CellStack
-                      primary={name}
-                      secondary={
-                        <>
-                          <Code>{plate}</Code> · 2 ejes
-                        </>
-                      }
-                    />
+                    <RowLink href="/diseno#ficha">
+                      <CellStack
+                        primary={name}
+                        secondary={
+                          <>
+                            <Code>{plate}</Code> · 2 ejes
+                          </>
+                        }
+                      />
+                    </RowLink>
                   </TD>
                   <TD>Cortés – El Progreso</TD>
                   <TD className="text-right">{payload}</TD>
@@ -342,11 +349,39 @@ export default function DesignSystemPage(): React.JSX.Element {
                       />
                     </span>
                   </TD>
-                </TR>
+                </ClickableRow>
               ))}
             </TBody>
           </Table>
           <Pagination page={2} pageSize={20} total={54} hrefFor={(p) => `/diseno?pagina=${p}`} />
+        </div>
+      </Block>
+
+      <Block title="Ficha de un registro">
+        <p className="max-w-3xl text-sm text-li-muted">
+          Al picar una fila se abre su ficha de solo lectura: datos agrupados por tema, con «Editar»
+          y «Eliminar» arriba. Las etiquetas van en mono; los textos largos ocupan todo el ancho.
+        </p>
+        <div id="ficha" className="min-w-0 scroll-mt-20">
+          <RecordSheet>
+            <SheetSection
+              title="Datos generales"
+              lines={[
+                { label: 'Empresa', value: 'Odessa (dato de prueba)' },
+                { label: 'Código', value: <Code>PRUEBA-02A</Code> },
+                { label: 'Tipo de camión', value: 'Plataforma 2.5 t' },
+                { label: 'Notas', value: 'Sale temprano los lunes.', wide: true },
+              ]}
+            />
+            <SheetSection
+              title="Carga"
+              lines={[
+                { label: 'Días de carga', value: 'Lun–Sáb' },
+                { label: 'Horario de carga', value: '07:00–17:00' },
+                { label: 'Tiene montacargas', value: 'Sí' },
+              ]}
+            />
+          </RecordSheet>
         </div>
       </Block>
     </main>

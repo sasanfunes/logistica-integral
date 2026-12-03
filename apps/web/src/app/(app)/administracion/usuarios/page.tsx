@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type * as React from 'react';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
+import { ClickableRow, RowLink } from '@/components/catalog/clickable-row';
 import { RowActions } from '@/components/catalog/row-actions';
 import { Icon } from '@/components/icon';
 import { Alert } from '@/components/ui/alert';
@@ -10,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { Table, TBody, TD, TH, THead } from '@/components/ui/table';
 import { ROLE_LABELS, type AppRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
@@ -72,9 +73,11 @@ export default async function UsersPage({
         </THead>
         <TBody>
           {profiles.data.map((p) => (
-            <TR key={p.id}>
+            <ClickableRow key={p.id} href={`/administracion/usuarios/${p.id}`}>
               <TD>
-                <b>{p.full_name || '—'}</b>
+                <RowLink href={`/administracion/usuarios/${p.id}`}>
+                  <b>{p.full_name || '—'}</b>
+                </RowLink>
               </TD>
               <TD className="font-mono text-[12px]">{p.email ?? '—'}</TD>
               <TD>{p.organization_id ? (orgName.get(p.organization_id) ?? '—') : '—'}</TD>
@@ -96,14 +99,15 @@ export default async function UsersPage({
                 )}
               </TD>
               <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                {/* The user's page is also where it is edited. */}
                 <RowActions
                   id={p.id}
                   href={`/administracion/usuarios/${p.id}`}
+                  editHref={`/administracion/usuarios/${p.id}`}
                   title={p.full_name || p.email || 'usuario'}
-                  editable
                 />
               </TD>
-            </TR>
+            </ClickableRow>
           ))}
         </TBody>
       </Table>

@@ -26,11 +26,14 @@ function optionalUuid(value: string): string | null | false {
   return uuid.safeParse(value).success ? value : false;
 }
 
-/** Where to go after saving: the parent's page for child records, else the list. */
+/**
+ * Where to go after a change: child records are edited on their parent's edit page; other
+ * records return to the list.
+ */
 function returnPath(def: ResourceDef, parentId: string | null): string {
   if (def.parent && parentId) {
     const parent = resourceBySlug(def.parent.slug);
-    if (parent) return `${resourcePath(parent)}/${parentId}`;
+    if (parent) return `${resourcePath(parent)}/${parentId}/editar`;
   }
   return resourcePath(def);
 }
@@ -97,7 +100,9 @@ export async function saveRecord(_prev: FormState, formData: FormData): Promise<
       values,
     };
   }
-  redirect(`${returnPath(def, parentId)}?aviso=guardado`);
+  // An edited record shows its sheet with the saved values; a new one, the list.
+  const target = id && !def.parent ? `${resourcePath(def)}/${id}` : returnPath(def, parentId);
+  redirect(`${target}?aviso=guardado`);
 }
 
 const REMOVAL_OPS = ['archive', 'restore', 'delete'] as const;
@@ -128,7 +133,7 @@ export async function removeRecord(formData: FormData): Promise<void> {
   if (error) {
     const code =
       error.code === '23503' ? 'en-uso' : error.code === 'PGRST116' ? 'sin-permiso' : 'error';
-    // From a list row the notice shows on the list; from the record page, on the record.
+    // From a list row the notice shows on the list; from the record sheet, on the sheet.
     const fromList = formText(formData, '__return') === 'list';
     const target = def.parent || fromList ? back : `${resourcePath(def)}/${id}`;
     redirect(`${target}?aviso=${code}`);

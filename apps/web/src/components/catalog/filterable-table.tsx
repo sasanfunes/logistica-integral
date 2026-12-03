@@ -2,11 +2,12 @@
 
 import { Search } from 'lucide-react';
 import * as React from 'react';
+import { ClickableRow, RowLink } from '@/components/catalog/clickable-row';
 import { RowActions, type RowRemoval } from '@/components/catalog/row-actions';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { Table, TBody, TD, TH, THead } from '@/components/ui/table';
 import { matchesQuery } from '@/lib/catalog/search';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +24,7 @@ export interface FilterableRow {
   cells: React.ReactNode[];
   /** Lowercase, accent-free text the query is matched against (what the row shows and more). */
   search: string;
+  /** Record sheet: where a click on the row leads (its edit page is `${href}/editar`). */
   href: string;
   /** Row name for screen readers on the action icons ("Editar Fábrica Odessa"). */
   title: string;
@@ -68,7 +70,7 @@ export function FilterableTable({
   rows: readonly FilterableRow[];
   initialQuery: string;
   placeholder: string;
-  /** Gear (edit) or eye (read-only) on each row. */
+  /** Gear (edit page) on each row; otherwise an eye (record sheet). */
   editable: boolean;
   /** Trash or restore icon on each row; null when the user may not remove records. */
   removal: RowRemoval | null;
@@ -165,7 +167,7 @@ export function FilterableTable({
             </THead>
             <TBody>
               {visible.map((row) => (
-                <TR key={row.id}>
+                <ClickableRow key={row.id} href={row.href}>
                   {row.cells.map((cell, i) => (
                     <TD
                       key={columns[i]?.header ?? i}
@@ -174,19 +176,19 @@ export function FilterableTable({
                         columns[i]?.className,
                       )}
                     >
-                      {cell}
+                      {i === 0 ? <RowLink href={row.href}>{cell}</RowLink> : cell}
                     </TD>
                   ))}
                   <TD className="py-1 text-right whitespace-nowrap lg:py-1">
                     <RowActions
                       id={row.id}
                       href={row.href}
+                      editHref={editable ? `${row.href}/editar` : null}
                       title={row.title}
-                      editable={editable}
                       removal={removal}
                     />
                   </TD>
-                </TR>
+                </ClickableRow>
               ))}
             </TBody>
           </Table>

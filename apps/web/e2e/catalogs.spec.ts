@@ -51,9 +51,16 @@ test('manager creates a truck type and a truck, edits, archives and restores it'
   const row = page.getByRole('row', { name: new RegExp(plate) });
   await expect(row).toContainText('Disponible');
 
+  // The gear opens the form; saving shows the record sheet with the new values.
   await row.getByRole('link', { name: /Editar/ }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}\/editar$/);
   await selectByLabel(page, 'Estado', 'En mantenimiento');
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}\?aviso=guardado$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(plate);
+  await expect(page.locator('dt:text-is("Estado") + dd')).toHaveText('En mantenimiento');
+  await page.getByRole('link', { name: 'Volver' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones$/);
   await expect(page.getByRole('row', { name: new RegExp(plate) })).toContainText(
     'En mantenimiento',
   );
@@ -70,24 +77,30 @@ test('manager creates a truck type and a truck, edits, archives and restores it'
   await expect(page.getByRole('main').getByRole('status')).toContainText('Archivamos el registro.');
   await expect(page.getByRole('row', { name: new RegExp(plate) })).toHaveCount(0);
 
-  // Archived rows open read-only (eye) and the record page restores them.
+  // Archived rows show an eye instead of the gear; a click on the row opens the read-only
+  // sheet, which restores it (no «Editar» until then, and the form sends back to the sheet).
   await page.getByRole('link', { name: 'Ver archivados' }).click();
-  await page
-    .getByRole('row', { name: new RegExp(plate) })
-    .getByRole('link', { name: /^Ver/ })
-    .click();
-  await expect(page.getByLabel('Placa')).toBeDisabled();
+  const archivedRow = page.getByRole('row', { name: new RegExp(plate) });
+  await expect(archivedRow.getByRole('link', { name: new RegExp(`^Ver ${plate}`) })).toBeVisible();
+  await archivedRow.getByText('Archivado').click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('link', { name: 'Editar' })).toHaveCount(0);
+  await page.goto(`${page.url()}/editar`);
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
   await page.getByRole('button', { name: 'Restaurar' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Restaurar' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\?aviso=restaurado$/);
   await expect(page.getByRole('row', { name: new RegExp(plate) })).toBeVisible();
 
-  // And the record page archives too.
+  // And the record sheet removes it too.
   await page
     .getByRole('row', { name: new RegExp(plate) })
-    .getByRole('link', { name: /Editar/ })
+    .getByRole('link', { name: plate, exact: true })
     .click();
-  await page.getByRole('button', { name: 'Archivar' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Archivar' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
+  await page.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\?aviso=archivado$/);
   await expect(page.getByRole('main').getByRole('status')).toContainText('Archivamos el registro.');
 });
 
@@ -173,17 +186,43 @@ test('sites list: name with code and type, municipality and loading days; groupe
   await expect(row.getByRole('link', { name: /^Editar ODS-CHO/ })).toBeVisible();
   await expect(row.getByRole('button', { name: /^Eliminar ODS-CHO/ })).toBeVisible();
 
+  // Everything that can be clicked shows the hand, the whole row included.
+  await expect(row).toHaveCSS('cursor', 'pointer');
+  await expect(row.getByRole('button', { name: /^Eliminar ODS-CHO/ })).toHaveCSS(
+    'cursor',
+    'pointer',
+  );
+
   // Cancelling the confirmation changes nothing.
   await row.getByRole('button', { name: /^Eliminar ODS-CHO/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(row).toBeVisible();
 
-  await row.getByRole('link', { name: /^Editar ODS-CHO/ }).click();
+  // A click anywhere on the row opens the site's read-only sheet.
+  await row.getByText('Choloma, Cortés').click();
+  await expect(page).toHaveURL(/\/administracion\/sitios\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fábrica Odessa (Choloma)');
+  await expect(page.getByRole('main')).toContainText('ODS-CHO · Fábrica');
+  for (const name of ['Datos generales', 'Ubicación', 'Carga', 'Tiempos de carga del sitio']) {
+    await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+  }
+  const fact = (label: string) => page.locator(`dt:text-is("${label}") + dd`);
+  await expect(fact('Municipio, departamento')).toHaveText('Choloma, Cortés');
+  await expect(fact('Tipo de sitio')).toHaveText('Fábrica');
+  await expect(fact('Días de carga')).toHaveText('Lun–Sáb');
+  await expect(fact('Horario de carga')).toHaveText('07:00–17:00');
+  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(0);
+
+  // «Editar» opens the form; cancelling returns to the sheet.
+  await page.getByRole('link', { name: 'Editar' }).click();
+  await expect(page).toHaveURL(/\/administracion\/sitios\/[0-9a-f-]{36}\/editar$/);
   const municipality = page.getByRole('combobox', { name: /^Municipio/ });
   await expect(municipality.locator('option:checked')).toHaveText('Choloma');
   await expect(municipality.locator('optgroup')).toHaveCount(18);
   await expect(municipality.locator('optgroup[label="Cortés"] option')).toHaveCount(12);
+  await page.getByRole('link', { name: 'Cancelar' }).click();
+  await expect(page).toHaveURL(/\/administracion\/sitios\/[0-9a-f-]{36}$/);
 });
 
 test('planner reads catalogs but cannot edit them nor open costs', async ({ page }) => {
@@ -192,7 +231,13 @@ test('planner reads catalogs but cannot edit them nor open costs', async ({ page
   await expect(page.getByRole('link', { name: 'Nuevo camión' })).toHaveCount(0);
   await expect(page.locator('tbody').getByRole('button', { name: /^Eliminar/ })).toHaveCount(0);
   await page.locator('tbody').getByRole('link', { name: /^Ver/ }).first().click();
-  await expect(page.getByLabel('Placa')).toBeDisabled();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
+  await expect(page.locator('dt:text-is("Placa") + dd')).toHaveText(/\S/);
+  await expect(page.getByRole('link', { name: 'Editar' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Eliminar' })).toHaveCount(0);
+  // The edit page sends read-only users back to the sheet.
+  await page.goto(`${page.url()}/editar`);
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0);
   await page.goto('/administracion/costos');
   await expect(page).toHaveURL(/\/inicio\?aviso=sin-permiso$/);
@@ -360,7 +405,7 @@ test('the list filters on every keystroke, in the browser, ignoring accents and 
   await page.reload();
   await expect(page.getByRole('searchbox', { name: 'Buscar' })).toHaveValue('cnv-sps prueba-02');
   await expect(truckRows).toHaveCount(2);
-  await truckRows.first().getByRole('link').click();
+  await truckRows.first().getByRole('link').first().click();
   await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
   await page.goBack();
   await expect(page.getByRole('searchbox', { name: 'Buscar' })).toHaveValue('cnv-sps prueba-02');

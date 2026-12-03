@@ -16,6 +16,8 @@ const buttonVariants = cva(
         outline: 'border-li-blue bg-transparent text-li-blue hover:bg-li-mist',
         text: 'bg-transparent text-li-blue hover:bg-li-fog',
         destructive: 'bg-li-danger text-white hover:bg-li-danger-fg',
+        /** Opens a destructive confirmation: quiet here, solid red only on the final confirm. */
+        danger: 'border-li-danger bg-transparent text-li-danger hover:bg-li-danger-bg',
         'on-dark': 'border-white/40 bg-transparent text-white hover:border-white',
       },
       size: {

@@ -19,8 +19,11 @@ export function ConfirmDialog({
   action,
   fields,
   destructive = false,
+  triggerIcon,
 }: {
   triggerLabel: string;
+  /** Icon before the label of the default trigger button. */
+  triggerIcon?: React.ReactNode;
   /** Plain button with its own content and classes instead of the default Button. */
   trigger?: { content: React.ReactNode; className: string; ariaLabel: string; title?: string };
   title: string;
@@ -47,7 +50,8 @@ export function ConfirmDialog({
           {trigger.content}
         </button>
       ) : (
-        <Button type="button" variant={destructive ? 'destructive' : 'outline'} onClick={open}>
+        <Button type="button" variant={destructive ? 'danger' : 'outline'} onClick={open}>
+          {triggerIcon}
           {triggerLabel}
         </Button>
       )}

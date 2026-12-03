@@ -5,6 +5,7 @@ import type * as React from 'react';
 import { FilterableTable, type FilterableRow } from '@/components/catalog/filterable-table';
 import { LiveSearch } from '@/components/catalog/live-search';
 import { firstParam, Notice, type SearchParams } from '@/components/catalog/notice';
+import { ClickableRow, RowLink } from '@/components/catalog/clickable-row';
 import { RowActions, type RowRemoval } from '@/components/catalog/row-actions';
 import { Icon } from '@/components/icon';
 import { Alert } from '@/components/ui/alert';
@@ -12,12 +13,13 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
+import { Table, TBody, TD, TH, THead } from '@/components/ui/table';
 import { hasAnyRole } from '@/lib/auth/roles';
 import { requireRoles } from '@/lib/auth/session';
 import { countryTimeZone, listAllRows, listRows, PAGE_SIZE } from '@/lib/catalog/data';
 import { nodeText } from '@/lib/catalog/node-text';
 import { resourceBySlug, resourcePath, type ResourceDef, type Row } from '@/lib/catalog/resources';
+import { removalOp } from '@/lib/catalog/removal';
 import { normalizeText } from '@/lib/catalog/search';
 import { areaOf, navItem } from '@/lib/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -78,10 +80,7 @@ export async function ResourceListPage({
   // Archived records are read-only until restored.
   const editable = canWrite && !archived;
   const removal: RowRemoval | null = hasAnyRole(user.roles, def.deleteRoles)
-    ? {
-        resource: def.slug,
-        op: def.removal === 'delete' ? 'delete' : archived ? 'restore' : 'archive',
-      }
+    ? { resource: def.slug, op: removalOp(def.removal, archived) }
     : null;
 
   const archiveToggle =
@@ -178,27 +177,34 @@ export async function ResourceListPage({
                   </tr>
                 </THead>
                 <TBody>
-                  {server.rows.map((row) => (
-                    <TR key={asText(row.id)}>
-                      {def.columns.map((c) => (
-                        <TD
-                          key={c.header}
-                          className={cn(c.align === 'right' && 'text-right', c.className)}
-                        >
-                          {c.cell(row, { timeZone })}
+                  {server.rows.map((row) => {
+                    const rowHref = `${base}/${asText(row.id)}`;
+                    return (
+                      <ClickableRow key={asText(row.id)} href={rowHref}>
+                        {def.columns.map((c, i) => (
+                          <TD
+                            key={c.header}
+                            className={cn(c.align === 'right' && 'text-right', c.className)}
+                          >
+                            {i === 0 ? (
+                              <RowLink href={rowHref}>{c.cell(row, { timeZone })}</RowLink>
+                            ) : (
+                              c.cell(row, { timeZone })
+                            )}
+                          </TD>
+                        ))}
+                        <TD className="py-1 text-right whitespace-nowrap lg:py-1">
+                          <RowActions
+                            id={asText(row.id)}
+                            href={rowHref}
+                            editHref={editable ? `${rowHref}/editar` : null}
+                            title={def.title(row)}
+                            removal={removal}
+                          />
                         </TD>
-                      ))}
-                      <TD className="py-1 text-right whitespace-nowrap lg:py-1">
-                        <RowActions
-                          id={asText(row.id)}
-                          href={`${base}/${asText(row.id)}`}
-                          title={def.title(row)}
-                          editable={editable}
-                          removal={removal}
-                        />
-                      </TD>
-                    </TR>
-                  ))}
+                      </ClickableRow>
+                    );
+                  })}
                 </TBody>
               </Table>
               <Pagination

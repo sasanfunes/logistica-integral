@@ -7,8 +7,7 @@ import { removeRecord } from '@/app/(app)/administracion/actions';
 import { Icon } from '@/components/icon';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { rowIconClass, rowRemoveTrigger } from '@/components/ui/table';
-
-export type RemovalOp = 'archive' | 'restore' | 'delete';
+import { REMOVAL_TEXTS, type RemovalOp } from '@/lib/catalog/removal';
 
 /** What the trash (or restore) icon of each row does; null when the user may not remove. */
 export interface RowRemoval {
@@ -16,61 +15,38 @@ export interface RowRemoval {
   op: RemovalOp;
 }
 
-const TEXTS: Record<
-  RemovalOp,
-  { label: string; description: string; confirm: string; destructive: boolean }
-> = {
-  // Catalogs are archived (soft delete): the user sees «Eliminar» and learns how to undo it.
-  archive: {
-    label: 'Eliminar',
-    description:
-      'Deja de aparecer en las listas y en la planeación. Si te equivocas, lo recuperas en «Ver archivados».',
-    confirm: 'Eliminar',
-    destructive: true,
-  },
-  restore: {
-    label: 'Restaurar',
-    description: 'Vuelve a aparecer en las listas y en la planeación.',
-    confirm: 'Restaurar',
-    destructive: false,
-  },
-  delete: {
-    label: 'Eliminar',
-    description: 'Se borra de forma definitiva.',
-    confirm: 'Eliminar',
-    destructive: true,
-  },
-};
-
 /**
- * Icons at the end of a table row: a gear to edit (an eye when the row is read-only) and,
- * for users who may remove records, a trash can (or restore) that asks for confirmation.
+ * Icons at the end of a table row: a gear to edit (`editHref`) or, for read-only rows, an eye
+ * to open the record; for users who may remove records, a trash can (or restore) that asks
+ * for confirmation.
  */
 export function RowActions({
   id,
   href,
+  editHref,
   title,
-  editable,
   removal,
 }: {
   id: string;
+  /** The record sheet (also where the row itself leads). */
   href: string;
+  /** Edit page; without it the row is read-only and shows an eye. */
+  editHref?: string | null;
   /** Row name for screen readers and the dialog («ODS-CHO · Fábrica Odessa»). */
   title: string;
-  editable: boolean;
   removal?: RowRemoval | null;
 }): React.JSX.Element {
-  const editLabel = editable ? 'Editar' : 'Ver';
-  const texts = removal ? TEXTS[removal.op] : null;
+  const editLabel = editHref ? 'Editar' : 'Ver';
+  const texts = removal ? REMOVAL_TEXTS[removal.op] : null;
   return (
     <span className="inline-flex items-center gap-1">
       <Link
-        href={href}
+        href={editHref ?? href}
         className={rowIconClass}
         aria-label={`${editLabel} ${title}`}
         title={editLabel}
       >
-        <Icon icon={editable ? Settings : Eye} size={20} />
+        <Icon icon={editHref ? Settings : Eye} size={20} />
       </Link>
       {removal && texts && (
         <ConfirmDialog
