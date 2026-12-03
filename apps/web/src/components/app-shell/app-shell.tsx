@@ -23,8 +23,8 @@ function initials(name: string, email: string): string {
 }
 
 /**
- * Application frame. Home: top bar with brand, greeting and today's date. Inside a module
- * (administration panel): back button + module name. User and sign-out always on the right.
+ * Application frame. Home: top bar with brand, greeting, today's date, user and sign-out.
+ * Inside a module: only the back arrow (one level up) and the module name, centered.
  */
 export function AppShell({
   user,
@@ -60,9 +60,11 @@ export function AppShell({
                 <Icon icon={ArrowLeft} size={20} />
                 <span className="sr-only">Volver</span>
               </Link>
-              <p className="min-w-0 truncate font-mono text-[13px] font-semibold tracking-[0.12em] text-li-deep uppercase sm:text-[14px]">
+              <p className="min-w-0 flex-1 truncate text-center font-mono text-[13px] font-semibold tracking-[0.12em] text-li-deep uppercase sm:text-[14px]">
                 {frame.title}
               </p>
+              {/* Same width as the arrow, so the title sits in the middle of the bar. */}
+              <span aria-hidden className="size-11 shrink-0 lg:size-9" />
             </>
           ) : (
             <>
@@ -79,31 +81,30 @@ export function AppShell({
                 </p>
                 <p className="truncate text-[12px] text-li-muted sm:text-[13px]">{today}</p>
               </div>
+              <div className="ml-auto flex items-center gap-2 sm:gap-3">
+                <div
+                  aria-hidden
+                  className="grid size-10 place-items-center bg-li-blue font-mono text-[12px] text-white lg:size-9"
+                >
+                  {initials(user.fullName, user.email)}
+                </div>
+                <div className="hidden min-w-0 flex-col sm:flex">
+                  <b className="truncate text-[13px] text-li-deep">{user.fullName || user.email}</b>
+                  <span className="text-[12px] text-li-muted">{user.roleLabel}</span>
+                </div>
+                <form action={signOut} className="border-l border-li-line pl-1 sm:pl-2">
+                  <button
+                    type="submit"
+                    className="grid size-11 place-items-center text-li-blue hover:bg-li-fog lg:size-9"
+                    title="Cerrar sesión"
+                  >
+                    <Icon icon={LogOut} size={20} />
+                    <span className="sr-only">Salir</span>
+                  </button>
+                </form>
+              </div>
             </>
           )}
-
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <div
-              aria-hidden
-              className="grid size-10 place-items-center bg-li-blue font-mono text-[12px] text-white lg:size-9"
-            >
-              {initials(user.fullName, user.email)}
-            </div>
-            <div className="hidden min-w-0 flex-col sm:flex">
-              <b className="truncate text-[13px] text-li-deep">{user.fullName || user.email}</b>
-              <span className="text-[12px] text-li-muted">{user.roleLabel}</span>
-            </div>
-            <form action={signOut} className="border-l border-li-line pl-1 sm:pl-2">
-              <button
-                type="submit"
-                className="grid size-11 place-items-center text-li-blue hover:bg-li-fog lg:size-9"
-                title="Cerrar sesión"
-              >
-                <Icon icon={LogOut} size={20} />
-                <span className="sr-only">Salir</span>
-              </button>
-            </form>
-          </div>
         </div>
       </header>
 

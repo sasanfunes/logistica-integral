@@ -108,16 +108,33 @@ test('the administration panel opens from home and back goes one level up', asyn
     .getByRole('link', { name: /^Panel de administración/ })
     .click();
   await expect(page).toHaveURL(/\/administracion$/);
-  await expect(page.getByRole('banner')).toContainText('Panel de administración');
+  // Inside a module the bar only has the arrow and the module name (no user, no sign-out).
+  const banner = page.getByRole('banner');
+  await expect(banner).toHaveText('VolverPanel de administración');
+  await expect(banner.getByRole('button', { name: 'Salir' })).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'Administración' })
     .getByRole('link', { name: /^Camiones/ })
     .click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Camiones');
+  await expect(banner).toContainText('Camiones');
+
+  // Each arrow leads to the previous step: form → sheet → list → panel → home.
+  await page
+    .locator('tbody tr')
+    .first()
+    .getByRole('link', { name: /^Editar/ })
+    .click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}\/editar$/);
+  await page.getByRole('link', { name: 'Volver' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones\/[0-9a-f-]{36}$/);
+  await page.getByRole('link', { name: 'Volver' }).click();
+  await expect(page).toHaveURL(/\/administracion\/camiones$/);
   await page.getByRole('link', { name: 'Volver' }).click();
   await expect(page).toHaveURL(/\/administracion$/);
   await page.getByRole('link', { name: 'Volver' }).click();
   await expect(page).toHaveURL(/\/inicio$/);
+  await expect(banner.getByRole('button', { name: 'Salir' })).toBeVisible();
   // Old links still work.
   await page.goto('/catalogos/sitios');
   await expect(page).toHaveURL(/\/administracion\/sitios$/);

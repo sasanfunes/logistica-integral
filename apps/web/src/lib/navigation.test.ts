@@ -53,4 +53,23 @@ describe('paths', () => {
     );
     expect(moduleFrameForPath('/administracionx')).toBeNull();
   });
+
+  it('each arrow leads to the previous step: form → sheet → list → panel → home', () => {
+    const steps = [
+      '/administracion/sitios/0f7c2a3e-0000-4000-8000-000000000001/editar',
+      '/administracion/sitios/0f7c2a3e-0000-4000-8000-000000000001',
+      '/administracion/sitios',
+      '/administracion',
+      '/inicio',
+    ];
+    for (let i = 0; i < steps.length - 1; i++) {
+      expect(moduleFrameForPath(steps[i] ?? '')?.backHref).toBe(steps[i + 1]);
+    }
+  });
+
+  it('the bar names the module of the page', () => {
+    expect(moduleFrameForPath('/administracion')?.title).toBe('Panel de administración');
+    expect(moduleFrameForPath('/administracion/sitios')?.title).toBe('Sitios');
+    expect(moduleFrameForPath('/administracion/sitios/abc/editar')?.title).toBe('Sitios');
+  });
 });

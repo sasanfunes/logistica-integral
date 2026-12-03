@@ -235,8 +235,12 @@ export function areaOf(id: string): string | undefined {
 }
 
 export interface ModuleFrame {
+  /** Module the page belongs to: the panel itself, or one of its screens («Sitios»). */
   title: string;
-  /** One level up: a screen goes back to the panel, the panel back to the home page. */
+  /**
+   * One level up, so each arrow leads to the previous step: edit form → record sheet → list →
+   * panel → home page.
+   */
   backHref: string;
 }
 
@@ -245,5 +249,5 @@ export function moduleFrameForPath(pathname: string): ModuleFrame | null {
   if (pathname !== ADMIN_PATH && !pathname.startsWith(`${ADMIN_PATH}/`)) return null;
   const segments = pathname.split('/').filter(Boolean);
   const parent = segments.length <= 1 ? HOME_PATH : `/${segments.slice(0, -1).join('/')}`;
-  return { title: ADMIN_TITLE, backHref: parent };
+  return { title: navItemForPath(pathname)?.label ?? ADMIN_TITLE, backHref: parent };
 }
